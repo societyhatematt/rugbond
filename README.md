@@ -1,6 +1,6 @@
 # RugBond
 
-![Solidity](https://img.shields.io/badge/Solidity-0.8.24-F5A524) ![Foundry](https://img.shields.io/badge/tests-5%2F5%20pass-22c55e) ![BNB Chain](https://img.shields.io/badge/BNB%20Chain-testnet%20ready-F0B90B) ![Flap](https://img.shields.io/badge/Flap-Pool%20Launch-171721) ![License](https://img.shields.io/badge/license-MIT-blue)
+![Solidity](https://img.shields.io/badge/Solidity-0.8.24-16130E) ![Foundry](https://img.shields.io/badge/tests-5%2F5%20pass-22c55e) ![BNB Chain](https://img.shields.io/badge/BNB%20Chain-testnet%20ready-F0B90B) ![Flap](https://img.shields.io/badge/Flap-Pool%20Launch-B3261E) ![License](https://img.shields.io/badge/license-MIT-blue)
 
 **Anon devs post bail. Rug and it is slashed.**
 
@@ -10,7 +10,7 @@ Built for the Flap track, Privacy-Powered Token Launches ($5,000), in the BNB Pr
 
 ## Look
 
-![RugBond banner: amber shield slash logo and fairness receipt](assets/rugbond-banner.svg)
+![RugBond banner: bail ticket stamp and fairness receipt](assets/rugbond-banner.svg)
 
 ![RugBond logo](assets/rugbond-logo.svg)
 
@@ -20,11 +20,13 @@ vested, LP locked, max wallet enforced. One fairness receipt card CT
 can screenshot. Objective rug triggers slash the bond to holders, and
 BundleHunters who prove a bundle get paid with identity sealed.
 
-The look is graphite and amber on onyx, pill actions, flat graphite
-cards, mono receipt numbers. Amber is the bond. Red appears only for
-slash and fairness collapse. Green appears only for bonded and paid.
-Logo: a shield carrying an R, cut by a red slash. Protected, until
-you rug.
+The look is bail receipt and court ticket ephemera, not a crypto
+terminal. Paper cream, ink, stamp red, bonded green, manila. No
+gradients, no glass. The launch is a perforated bail ticket with
+dotted rows and a printed fairness total. Slash lands as a huge red
+SLASHED stamp and the ticket tears. Logo: a rotated double rule
+rubber stamp, RB. Motion prints, flips, slams and tears, and
+reduced motion is respected.
 
 This is a testnet prototype. It is not audited and the demo holds no
 real funds. Dev and hunter identity stays sealed and allocation stays
