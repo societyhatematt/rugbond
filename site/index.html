@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RugBond · Anon devs post bail. Rug and it's slashed.</title>
+<link rel="icon" href="favicon.svg"><style>
+*{box-sizing:border-box}body{margin:0;font:17px/1.55 system-ui,sans-serif;background:#07120c;color:#e7f5ec;background-image:radial-gradient(700px 400px at 80% -10%,#14532d66,transparent),linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:auto,44px 44px,44px 44px}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 5vw;position:sticky;top:0;background:#07120ccc;backdrop-filter:blur(10px);border-bottom:1px solid #1d3a28}
+.brand{display:flex;gap:10px;align-items:center;font-weight:900;font-size:23px;color:#fff;text-decoration:none}.brand span{color:#4ade80}
+nav a{color:#86efac;text-decoration:none;margin-left:18px;font-weight:600}
+main{max-width:1080px;margin:auto;padding:0 5vw 70px}h1{font-size:clamp(36px,6vw,62px);line-height:1.03;margin:14px 0}h2{margin-top:52px}
+.eyebrow{font-family:ui-monospace,monospace;color:#4ade80;text-transform:uppercase;letter-spacing:.08em;font-size:13px}
+.muted{color:#a7c4b2}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{background:#0c1f14cc;border:1px solid #1f4630;border-radius:18px;padding:22px}
+.bondcard{border:2px solid #22c55e;box-shadow:0 0 40px #22c55e33}
+.mono{font-family:ui-monospace,monospace}.big{font-size:34px;font-weight:900}
+button{background:#22c55e;color:#04120a;border:0;border-radius:11px;padding:12px 16px;font-weight:800;cursor:pointer;margin:6px 6px 0 0}
+button.danger{background:#ef4444;color:#fff}button.ghost{background:transparent;color:#86efac;border:1px solid #22c55e}
+.log{background:#04100a;border:1px solid #1f4630;border-radius:14px;padding:18px 18px 18px 38px;font-family:ui-monospace,monospace;font-size:14px}
+.pass{color:#4ade80;font-weight:800}.bad{color:#fca5a5;font-weight:800}
+.fair{font-size:52px;font-weight:900;color:#4ade80}.fair.low{color:#f87171}
+footer{padding:24px 5vw;border-top:1px solid #1d3a28;color:#a7c4b2}
+@media(max-width:640px){nav{display:none}button{width:100%}}
+</style></head><body>
+<header><a class="brand" href="#"><svg width="34" height="34" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#14532d"/><path d="M32 10 L50 20 V34 C50 46 42 52 32 56 C22 52 14 46 14 34 V20 Z" fill="none" stroke="#4ade80" stroke-width="5"/><path d="M23 32 L30 39 L43 25" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>Rug<span>Bond</span></a>
+<nav><a href="#how">How it works</a><a href="#demo">Live demo</a><a href="#limits">Honest limits</a></nav></header>
+<main>
+<section style="padding:56px 0 10px"><p class="eyebrow">Flap track · BNB Privacy Hackathon · testnet preview</p>
+<h1>Anon devs post bail.<br>Rug and it's slashed.</h1>
+<p class="muted">Nobody trusts an anon launch. RugBond makes trust a number: dev posts a bond in escrow, allocation sealed but capped and vested, LP locked, max wallet enforced. Objective rug triggers slash the bond to holders. Hunters who prove a bundle get paid, identity sealed.</p>
+<button onclick="document.getElementById('demo').scrollIntoView({behavior:'smooth'})">Run the demo</button></section>
+
+<section id="how"><h2>// How it works</h2><div class="grid">
+<div class="card"><b>1. Post bond</b><p class="muted">Dev escrows BNB. Allocation is a sealed commitment, provably under cap, vested.</p></div>
+<div class="card"><b>2. Fairness receipt</b><p class="muted">One card CT can screenshot: bond, dev %, lock, max wallet, fairness score.</p></div>
+<div class="card"><b>3. BundleHunter</b><p class="muted">Anyone submits sealed evidence of a bundle cluster. Verified, fairness drops.</p></div>
+<div class="card"><b>4. Slash</b><p class="muted">LP pulled, dev dump past cap, or bundle proven: bond slashes. Hunter 10%, holders rest.</p></div>
+</div></section>
+
+<section id="demo"><h2>// Live demo <span class="muted">(simulated, no real funds)</span></h2>
+<div class="grid">
+<div class="card bondcard"><p class="eyebrow">Fairness receipt</p>
+<p class="mono" id="card">ANON DEV BONDED<br><span class="big">5 BNB</span><br>dev 3% locked 30d · max wallet 1%<br>LP locked 30d · allocation sealed</p>
+<p>Fairness <span class="fair" id="fair">92</span></p>
+<p class="mono" id="status">STATUS: BONDED ✓</p></div>
+<div class="card"><b>Try to rug it</b>
+<p class="muted">Each button is a real contract path in BondEscrow.sol, simulated here.</p>
+<button onclick="evidence()">Submit bundle evidence (38% cluster)</button>
+<button class="danger" onclick="slash()">Verifier confirms → slash bond</button>
+<button class="ghost" onclick="resetDemo()">Reset</button>
+<ol class="log" id="log"><li>bond posted: 5 BNB escrowed</li><li>dev allocation sealed, cap 3%, vest 30d</li><li class="pass">fairness receipt issued: 92</li></ol>
+</div></div></section>
+
+<section id="limits"><h2>// Honest limits</h2><div class="card"><ul>
+<li>Testnet/preview prototype. No real funds, not audited.</li>
+<li>Flap Pool Launch mainnet: Launcher Factory must be audited and enabled by Flap. Portal is live on BNB Chain + testnet; mainnet enablement is Flap's call, stated plainly.</li>
+<li>Slash triggers are objective only (LP pull, dev dump past cap, proven bundle). Verifier attests in MVP; roadmap is proof-based verification.</li>
+<li>Privacy claim is exact: dev and hunter identity sealed, allocation sealed until reveal. Bond, triggers and payouts are public.</li>
+<li>Sybil defence is imperfect: max-wallet + bundle evidence is defence in depth, not a guarantee.</li>
+</ul></div></section>
+</main><footer>RugBond · Flap Pool Launch + bond escrow · simulated demo, no real funds</footer>
+<script>
+let state=0;const log=document.getElementById('log'),fair=document.getElementById('fair'),status=document.getElementById('status');
+function add(t,c){const li=document.createElement('li');li.textContent=t;if(c)li.className=c;log.appendChild(li)}
+function evidence(){if(state!==0)return;state=1;fair.textContent='41';fair.classList.add('low');status.textContent='STATUS: BUNDLE EVIDENCE SEALED ⚠';add('BundleHunter evidence sealed: 38% supply, 1 funding source','bad');add('fairness 92 → 41','bad')}
+function slash(){if(state!==1){add('submit evidence first','bad');return}state=2;status.textContent='STATUS: SLASHED ✕';add('verifier confirms objective trigger: bundle proven','bad');add('bond slashed: hunter paid 0.5 BNB, identity sealed','pass');add('holders claim 4.5 BNB pro-rata','pass')}
+function resetDemo(){state=0;fair.textContent='92';fair.classList.remove('low');status.textContent='STATUS: BONDED ✓';log.innerHTML='<li>bond posted: 5 BNB escrowed</li><li>dev allocation sealed, cap 3%, vest 30d</li><li class="pass">fairness receipt issued: 92</li>'}
+</script></body></html>
