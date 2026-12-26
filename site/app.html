@@ -14,6 +14,11 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 'Space Mono',ui-monospace,monospace;background-image:repeating-linear-gradient(0deg,transparent,transparent 27px,rgba(22,19,14,.045) 28px);overflow-x:hidden}
 main{max-width:1180px;margin:0 auto;padding:28px 5vw 64px}
+.brand{display:inline-flex;align-items:center;gap:14px;text-decoration:none;color:var(--ink);min-width:0;margin-bottom:22px}
+.stamp-logo{width:52px;height:52px;flex:none;display:block;transform:rotate(-4deg)}
+.brand b{font-family:'Archivo Black','Space Grotesk',sans-serif;font-size:26px}.brand small{display:block;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--faded)}
+.brand:hover b{text-decoration:underline;text-underline-offset:4px}
+.brand:focus-visible{outline:3px solid var(--green);outline-offset:4px}
 .kicker{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--green);font-weight:700;margin:0}
 h1{font-family:'Archivo Black','Space Grotesk',sans-serif;font-size:clamp(28px,4vw,42px);text-transform:uppercase;margin:6px 0 4px;line-height:1}
 h2{font-family:'Archivo Black','Space Grotesk',sans-serif;font-size:clamp(22px,3vw,32px);text-transform:uppercase;margin:0 0 8px}
@@ -61,10 +66,11 @@ input.invalid{border-color:var(--red);outline:2px solid var(--red)}
 footer{border-top:3px double var(--ink);padding:24px 5vw;font-size:12.5px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 footer a{color:var(--ink)}
 @media(max-width:900px){.app-grid,.bottom{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:560px){main{padding-top:20px}.rows,.t-head,.total{padding-left:16px;padding-right:16px}.payout{margin-left:16px;margin-right:16px}.perf{margin:0 16px}.score{font-size:50px}.controls .btn{flex:1 1 auto;text-align:center}.card{padding:18px}}
+@media(max-width:560px){main{padding-top:20px}.brand b{font-size:22px}.rows,.t-head,.total{padding-left:16px;padding-right:16px}.payout{margin-left:16px;margin-right:16px}.perf{margin:0 16px}.score{font-size:50px}.controls .btn{flex:1 1 auto;text-align:center}.card{padding:18px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <main>
+<a class="brand" href="/" aria-label="RugBond home"><img class="stamp-logo" src="/favicon.svg" alt="RugBond rubber stamp RB logo" width="52" height="52"><span><b>RUGBOND</b><small>Bail office for anon launches</small></span></a>
 <p class="kicker">RugBond app · Testnet prototype, simulated</p>
 <h1>Tickets</h1>
 <p class="note">No wallet needed, no real funds. Create, file, dispute, verify, slash and claim are connected in this demo state. Demo compresses the 24h appeal and 72h dispute-resolution windows into clicks; the contract enforces real time (testnet demo instance: 180s appeal, disclosed onchain).</p><p class="note" id="proofNote">Onchain proof: BondEscrow <a href="https://testnet.bscscan.com/address/0x0F7aBa1A7b440c70E343050bC87026B05cf95f87">0x0F7aBa1A7b440c70E343050bC87026B05cf95f87</a> · slash <a href="https://testnet.bscscan.com/tx/0x677e194aef995813091e2b137c1dd9fa63e91be8c4db6f5da2447185f430366f">tx</a> · holder claim <a href="https://testnet.bscscan.com/tx/0x39d6f0fc998690065445b45038d7b007eae52c8161f140e8960df83d31a16854">tx</a> · clean release <a href="https://testnet.bscscan.com/tx/0x8915fb43e08fefd3488091ce3fc2f72916e4191c1de31d5a1f8f2e91d2f9398d">tx</a> · verifier 0x59AB82282cc8F6af4CB9dD597a04c33Aa718Dcff</p>
