@@ -1,6 +1,6 @@
 # RugBond
 
-![Solidity](https://img.shields.io/badge/Solidity-0.8.24-16130E) ![Foundry](https://img.shields.io/badge/tests-5%2F5%20local%20Foundry-16130E) ![BNB Chain](https://img.shields.io/badge/BNB%20Chain-testnet%20ready-F0B90B) ![Flap](https://img.shields.io/badge/Flap-Pool%20Launch-B3261E) ![License](https://img.shields.io/badge/license-MIT-blue)
+![Solidity](https://img.shields.io/badge/Solidity-0.8.24-16130E) ![Foundry](https://img.shields.io/badge/tests-12%2F12%20local%20Foundry-16130E) ![BNB Chain](https://img.shields.io/badge/BNB%20Chain-testnet%20ready-F0B90B) ![Flap](https://img.shields.io/badge/Flap-Pool%20Launch-B3261E) ![License](https://img.shields.io/badge/license-MIT-blue)
 
 **Anon devs post bail. Rug and it is slashed.**
 
@@ -43,7 +43,7 @@ ANON DEV BONDED · 5 BNB · dev 3% locked 30d · max wallet 1% · LP locked · f
 Bundle proven:
 
 ```
-38% supply, 1 source · fairness 92 to 41 · bond slashed · hunter paid, identity sealed
+38% supply, 1 source · fairness 92 to 41 · bond slashed · hunter paid to stored submitter wallet
 ```
 
 ## Try it as a judge
@@ -59,7 +59,7 @@ Bundle proven:
    0.5 BNB identity sealed, holders claim 4.5 BNB, evidence hash
    becomes public.
 6. Click **Reset** and confirm the receipt returns to bonded, 92.
-7. Read `contracts/BondEscrow.sol`. Run `forge test`. Confirm 5 of 5
+7. Read `contracts/BondEscrow.sol`. Run `forge test`. Confirm 12 of 12
    pass, including cap enforced and verifier only slash.
 8. Read `docs/flap-integration.md` for the Flap Pool Launch path and
    the mainnet factory enablement limit, stated plainly.
@@ -72,7 +72,7 @@ Steps 1 to 8 do not sign a transaction or spend BNB.
 | --- | --- |
 | Post bond | Dev escrows BNB in `BondEscrow`. Demo dev allocation is 3 percent, under the 5 percent cap, sealed hash commitment, vested 30 days. Ticket shows token name, ticker and Flap link. |
 | Fairness receipt | `receipt(id)` returns bond, dev percent, max wallet, locks and fairness score in one call. |
-| BundleHunter | Anyone files sealed evidence. Ticket stamps AT RISK, fairness stays 92, 24h appeal window. Verifier confirms objective cluster, fairness drops to 41. Evidence hash public after slash. |
+| BundleHunter | Anyone files evidence (hash public, content sealed). Ticket stamps AT RISK, fairness stays 92, 24h appeal window. Verifier confirms objective cluster, fairness drops to 41. Evidence hash public on filing, content sealed until slash. |
 | Slash | Verifier confirms an objective trigger only: LP pulled, dev dump past cap, bundle proven. Hunter gets 10 percent, holders claim the rest pro rata. |
 | Release | No rug and locks expired: dev gets the bond back. Behaving is free. |
 
@@ -80,6 +80,22 @@ Who pays: the launcher. Bond plus fee is marketing, cheaper than KOL
 calls, and the bond returns if they behave. Traders adopt because
 bundles and rugs are the daily pain, and the receipt settles the
 argument in one screenshot.
+
+## Audit hardening
+
+- Holder claims are a Merkle snapshot distribution: verifier publishes a
+  claim root from balances at slash time, entitlement binds holder and
+  amount, per-launch pool decrements and caps every claim. Claim, transfer,
+  claim again fails the proof, and one launch cannot drain another.
+- Bond cannot release while evidence is active or in appeal. Minimum vest
+  and LP lock are 7 days, zero-day locks revert.
+- First evidence filing locks hash, submitter, cluster and appeal deadline.
+  Refiling cannot overwrite or extend. Hunter bounty pays the stored
+  submitter, never an address supplied at slash time.
+- Dev may dispute once in the 24h bundle appeal window; verifier resolves
+  before slash. LP-pull and dev-dump slashes are immediate by design.
+- Fairness inputs are dev-declared until verifier attestation against the
+  token and Flap; receipt exposes the attested flag.
 
 ## Proof, local Foundry only
 
@@ -90,11 +106,11 @@ Not deployed. No testnet transaction exists yet. Deploy prep:
 | --- | --- |
 | Bond card, fairness 92 | `testBondCardFairness92` |
 | Dev allocation cap enforced | `testDevAllocCapEnforced` |
-| Filed at risk, appeal blocks slash, verifier confirms, fairness 41, slash pays hunter 0.5 plus holder pro rata, formula checked | `testBundleEvidenceDropsFairnessAndSlashPays` |
+| Filed at risk, appeal blocks slash, verifier confirms, fairness 41, slash pays hunter 0.5 plus holder pro rata, formula checked | `testBundleSlashPaysStoredHunterAndMerkleClaim` |
 | Bond releases after lock | `testReleaseAfterLock` |
 | Slash is verifier only | `testSlashVerifierOnly` |
 
-Run: `forge test` (5 of 5 pass, Foundry, solc 0.8.24).
+Run: `forge test` (12 of 12 pass, Foundry, solc 0.8.24).
 
 ## Architecture
 
@@ -103,7 +119,7 @@ flowchart LR
   Flap[Flap Pool Launch Portal] --> Launch[Token launch plus LP lock]
   Dev[Anon dev] -->|posts bond, sealed allocation| Escrow[RugBond BondEscrow]
   Escrow --> Receipt[Fairness receipt card]
-  Hunter[BundleHunter] -->|sealed evidence| Verifier[Verifier]
+  Hunter[BundleHunter] -->|evidence (hash public, content sealed)| Verifier[Verifier]
   Verifier -->|objective trigger| Slash[Slash bond]
   Slash -->|10 percent| Hunter
   Slash -->|90 percent pro rata| Holders[Holders]

@@ -1,6 +1,6 @@
 # Testnet deploy prep (not deployed)
 
-Status: local Foundry only, 5 of 5 tests pass. No contract deployed,
+Status: local Foundry only, 12 of 12 tests pass. No contract deployed,
 no testnet transaction exists yet. Proof table labels say so.
 
 When Matthew approves:

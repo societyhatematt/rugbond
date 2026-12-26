@@ -1,7 +1,12 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RugBond App · Post bail, hunt bundles, claim</title>
-<meta name="description" content="RugBond app: create a bonded launch ticket, file sealed bundle evidence, claim the slash pool.">
+<meta name="description" content="RugBond app: create a bonded launch ticket, file bundle evidence, claim the slash pool.">
+<meta property="og:type" content="website"><meta property="og:title" content="RugBond App · Post bail, hunt bundles, claim">
+<meta property="og:description" content="Bonded anon launches on Flap. Fairness receipt, bundle evidence, bond slashed to holders.">
+<meta property="og:url" content="https://userugbond.vercel.app/app"><meta property="og:image" content="https://userugbond.vercel.app/favicon.svg">
+<meta name="twitter:card" content="summary"><meta name="twitter:title" content="RugBond App · Post bail, hunt bundles, claim">
+<meta name="twitter:description" content="Anon devs post bail. Rug and it is slashed.">
 <link rel="icon" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -78,15 +83,15 @@ input,select{width:100%;padding:10px;border:2px solid var(--ink);background:#FBF
 .mini-ticket{border:2px dashed var(--ink);padding:12px 14px;margin:10px 0;background:#FBF6E7}
 .mini-ticket .badge{font-size:11px}.state-atrisk,.state-slashed{color:var(--red)!important;border-color:var(--red)!important}
 .hash{word-break:break-all;font-size:12px}
-@media(max-width:860px){.hero{grid-template-columns:1fr}nav{display:none}.score{font-size:58px}}
+@media(max-width:860px){.hero{grid-template-columns:1fr}header{flex-wrap:wrap}nav{display:flex;flex-wrap:wrap;gap:8px 14px;width:100%}nav a{margin-left:0}.score{font-size:58px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 </style></head><body>
 <div class="ticker" aria-hidden="true"><div id="tick"></div></div>
 <header><a class="brand" href="index.html"><img class="stamp-logo" src="favicon.svg" alt="RugBond rubber stamp RB logo" width="52" height="52"><span><b>RUGBOND</b><small>Bail office for anon launches</small></span></a>
-<nav><a href="index.html">Home</a><a href="#demo">The ticket</a><a href="#app">App</a><a href="index.html#how">How it works</a><a href="index.html#proof">Proof</a></nav></header>
+<nav><a href="index.html">Home</a><a href="#demo">The ticket</a><a href="#app">App</a><a href="index.html#how">How it works</a><a href="index.html#proof">Proof</a><a href="https://github.com/societyhatematt/rugbond">GitHub</a></nav></header>
 <main>
 <section style="padding-top:34px"><p class="kicker">Bail office · App</p><h1 style="font-size:clamp(36px,6vw,64px)">Post bail.<br>Hunt. <span class="slash">Claim.</span></h1>
-<p class="lede">Create a bonded ticket, file sealed bundle evidence, or claim the slash pool. Demo simulated in your browser, no wallet, no real funds.</p>
+<p class="lede">Create a bonded ticket, file bundle evidence, or claim the slash pool. Demo simulated in your browser, no wallet, no real funds.</p>
 <div class="controls"><a class="btn ghost" href="index.html">Back to landing</a></div></section>
 <div class="hero" style="grid-template-columns:1fr;max-width:760px"><div id="demo"><article class="ticket" id="ticket" aria-label="RugBond fairness receipt">
 <div class="t-head"><div><div class="no">Bail ticket · No. RB-0001 · Example Token $EXMPL</div><div class="t-title">Anon dev bonded</div><div class="no">Flap: <a href="https://flap.sh" rel="noopener">flap.sh/launch/EXMPL</a> (placeholder)</div></div><span class="badge" id="badge">Bonded</span></div>
@@ -113,12 +118,12 @@ input,select{width:100%;padding:10px;border:2px solid var(--ink);background:#FBF
 <div class="row"><span>Holders, pro rata</span><span class="dots"></span><b>4.5 BNB</b></div>
 <div class="row"><span>Dev bond remaining</span><span class="dots"></span><b>0 BNB</b></div>
 <div class="row"><span>Evidence hash, public after slash</span></div>
-<div class="hash" id="evidenceHash">sealed until slash</div></div></div><div class="slashed" aria-hidden="true"><span>SLASHED</span></div></article>
+<div class="hash" id="evidenceHash">hash public, content sealed</div></div></div><div class="slashed" aria-hidden="true"><span>SLASHED</span></div></article>
 <div class="controls"><button class="btn" id="evidenceBtn">1. File bundle evidence</button>
 <button class="btn" id="confirmBtn" disabled>2. Verifier confirms</button>
 <button class="btn red" id="slashBtn" disabled>3. Slash bond</button>
 <button class="btn ghost" id="resetBtn">Reset ticket</button></div>
-<p class="note" id="log">Evidence stays sealed. Only the cluster size and verdict print.</p></div></div>
+<p class="note" id="log">Evidence hash prints public on filing. Content stays sealed until slash. Only cluster size and verdict print.</p></div></div>
 <section id="app" class="reveal"><h2>The app</h2><hr class="rule"><div class="app-grid">
 <div class="card"><div class="no">CREATE BOND</div><h3>Post bail</h3>
 <label>Token name<input id="fName" value="Example Token"></label>
@@ -136,8 +141,8 @@ input,select{width:100%;padding:10px;border:2px solid var(--ink);background:#FBF
 <label>Ticket<select id="hTicket"><option>RB-0001 $EXMPL</option><option>RB-0002 $RISK</option></select></label>
 <label>Cluster % of supply<input id="hCluster" type="number" value="38" min="0" max="100"></label>
 <label>Evidence hash<input id="hHash" value="0xsealed..."></label>
-<p class="note" id="hunterNote">Sealed until slash. Filing alone does not drop fairness.</p>
-<button class="btn" id="hunterBtn">File sealed evidence</button></div>
+<p class="note" id="hunterNote">Hash public on filing, content sealed. Filing alone does not drop fairness.</p>
+<button class="btn" id="hunterBtn">File evidence</button></div>
 <div class="card"><div class="no">HOLDER CLAIM</div><h3>Claim slash pool</h3>
 <label>Slashed ticket<select><option>RB-0003 $GONE</option></select></label>
 <label>Your share %<input id="cShare" type="number" value="10" min="0" max="100"></label>
@@ -145,7 +150,7 @@ input,select{width:100%;padding:10px;border:2px solid var(--ink);background:#FBF
 <button class="btn" id="claimBtn">Calculate claim</button></div>
 </div>
 <div class="card" style="margin-top:20px"><div class="no">VERIFIER SET</div><h3>Who confirms a slash</h3>
-<p>MVP verifier set v0, named roles, addresses set at testnet deploy: <b>RugBond Verifier 1</b> (objective graph check), <b>Verifier 2</b> (LP and vesting check), <b>Verifier 3</b> (appeal reviewer). MVP contract takes one attester address. Roadmap is 2 of 3. Dev gets a 24h appeal window after evidence is filed. Evidence hash stays sealed during appeal and becomes public after slash, so anyone can audit the verdict.</p></div>
+<p>MVP verifier set v0, named roles, addresses set at testnet deploy: <b>RugBond Verifier 1</b> (objective graph check), <b>Verifier 2</b> (LP and vesting check), <b>Verifier 3</b> (appeal reviewer). MVP contract takes one attester address, who also attests fairness inputs against the token and Flap before the score counts as verified. Roadmap is 2 of 3. Dev gets a 24h appeal window after evidence is filed. Evidence hash is public from filing, content stays sealed and is revealed after slash so anyone can audit the verdict. Dev may dispute once in the 24h window with a counter-hash; verifier resolves it before any bundle slash. LP-pull and dev-dump slashes are immediate, no appeal window.</p></div>
 </section>
 
 </main>
@@ -154,12 +159,12 @@ input,select{width:100%;padding:10px;border:2px solid var(--ink);background:#FBF
 document.getElementById('tick').textContent='BONDED 5 BNB · DEV 3% LOCKED 30D · MAX WALLET 1% · LP LOCKED · FAIRNESS 92 · BUNDLE PROVEN = BOND SLASHED · '.repeat(4);
 const $=id=>document.getElementById(id),ticket=$('ticket'),score=$('score');
 function flipTo(v,bad){score.classList.remove('flip');void score.offsetWidth;score.classList.add('flip');setTimeout(()=>{score.textContent=v;score.classList.toggle('bad',bad)},240)}
-$('evidenceBtn').onclick=()=>{$('evidence').textContent='filed, sealed, 38% claimed';$('badge').textContent='At risk';$('badge').classList.add('bad');$('verdict').textContent='Evidence filed. Fairness stays 92 until verifier confirms. 24h appeal window open.';$('log').textContent='State 2 of 3: AT RISK pending. Filed is not proven.';$('evidenceBtn').disabled=true;$('confirmBtn').disabled=false};
+$('evidenceBtn').onclick=()=>{$('evidence').textContent='filed, hash public, content sealed, 38% claimed';$('badge').textContent='At risk';$('badge').classList.add('bad');$('verdict').textContent='Evidence filed. Fairness stays 92 until verifier confirms. 24h appeal window open.';$('log').textContent='State 2 of 3: AT RISK pending. Filed is not proven.';$('evidenceBtn').disabled=true;$('confirmBtn').disabled=false};
 $('confirmBtn').onclick=()=>{flipTo(41,true);$('penaltyRow').hidden=false;$('evidence').textContent='38% supply, 1 source, proven';$('verdict').textContent='Verifier confirmed after appeal window. Fairness 92 to 41.';$('log').textContent='Objective cluster verified. Ready to slash.';$('confirmBtn').disabled=true;$('slashBtn').disabled=false};
-$('slashBtn').onclick=()=>{ticket.classList.add('slash','tear');$('payout').classList.add('open','drop');$('badge').textContent='Slashed';$('evidenceHash').textContent='0x9f2c...sealed-cluster-hash-now-public';$('verdict').textContent='Bond slashed. Hunter paid, holders claim pro rata.';$('log').textContent='State 3 of 3: SLASHED. Hunter 0.5 BNB, holders 4.5 BNB, dev 0.';$('slashBtn').disabled=true};
-$('resetBtn').onclick=()=>{ticket.classList.remove('slash','tear');$('payout').classList.remove('open','drop');$('penaltyRow').hidden=true;flipTo(92,false);$('evidence').textContent='none filed';$('evidenceHash').textContent='sealed until slash';$('badge').textContent='Bonded';$('badge').classList.remove('bad');$('verdict').textContent='Clean launch. Bond returns if dev behaves.';$('log').textContent='Evidence stays sealed. Only the cluster size and verdict print.';$('evidenceBtn').disabled=false;$('confirmBtn').disabled=true;$('slashBtn').disabled=true;ticket.style.animation='none';void ticket.offsetWidth;ticket.style.animation=''};
-$('createBtn').onclick=()=>{const dev=Math.min(5,Math.max(0,+$('fDev').value||0));const d=document.createElement('div');d.className='mini-ticket';d.innerHTML='<b>$'+($('fTicker').value||'NEW').toUpperCase()+'</b> · '+$('fBond').value+' BNB · dev '+dev+'% (cap 5%) <span class="badge">Bonded</span>';$('ticketList').prepend(d);$('createNote').textContent='Ticket created in demo list. Onchain createLaunch is testnet prep.'};
-$('hunterBtn').onclick=()=>{$('hunterNote').textContent='Filed sealed. Ticket AT RISK, fairness unchanged until verifier confirms after appeal.'};
+$('slashBtn').onclick=()=>{ticket.classList.add('slash','tear');$('payout').classList.add('open','drop');$('badge').textContent='Slashed';$('evidenceHash').textContent='0x9f2c...evidence-hash-public-since-filing';$('verdict').textContent='Bond slashed. Hunter paid, holders claim pro rata.';$('log').textContent='State 3 of 3: SLASHED. Hunter 0.5 BNB, holders 4.5 BNB, dev 0.';$('slashBtn').disabled=true};
+$('resetBtn').onclick=()=>{ticket.classList.remove('slash','tear');$('payout').classList.remove('open','drop');$('penaltyRow').hidden=true;flipTo(92,false);$('evidence').textContent='none filed';$('evidenceHash').textContent='hash public, content sealed';$('badge').textContent='Bonded';$('badge').classList.remove('bad');$('verdict').textContent='Clean launch. Bond returns if dev behaves.';$('log').textContent='Evidence hash prints public on filing. Content stays sealed until slash. Only cluster size and verdict print.';$('evidenceBtn').disabled=false;$('confirmBtn').disabled=true;$('slashBtn').disabled=true;ticket.style.animation='none';void ticket.offsetWidth;ticket.style.animation=''};
+$('createBtn').onclick=()=>{const dev=Math.min(5,Math.max(0,+$('fDev').value||0));const d=document.createElement('div');d.className='mini-ticket';const b=document.createElement('b');b.textContent='$'+($('fTicker').value||'NEW').toUpperCase();const badge=document.createElement('span');badge.className='badge';badge.textContent='Bonded';d.append(b,document.createTextNode(' · '+$('fBond').value+' BNB · dev '+dev+'% (cap 5%) '),badge);$('ticketList').prepend(d);$('createNote').textContent='Ticket created in demo list. Onchain createLaunch is testnet prep.'};
+$('hunterBtn').onclick=()=>{$('hunterNote').textContent='Filed, hash public, content sealed. Ticket AT RISK, fairness unchanged until verifier confirms after appeal.'};
 $('claimBtn').onclick=()=>{const share=Math.min(100,Math.max(0,+$('cShare').value||0));$('claimNote').textContent='Your claim: '+(4.5*share/100).toFixed(3)+' BNB from 4.5 BNB holder pool.'};
 const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('in')),{threshold:.12});
 document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
