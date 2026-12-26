@@ -1,6 +1,6 @@
 # RugBond
 
-![Solidity](https://img.shields.io/badge/Solidity-0.8.24-16130E) ![Foundry](https://img.shields.io/badge/tests-12%2F12%20local%20Foundry-16130E) ![BNB Chain](https://img.shields.io/badge/BNB%20Chain-testnet%20ready-F0B90B) ![Flap](https://img.shields.io/badge/Flap-Pool%20Launch-B3261E) ![License](https://img.shields.io/badge/license-MIT-blue)
+![Solidity](https://img.shields.io/badge/Solidity-0.8.24-16130E) ![Foundry](https://img.shields.io/badge/tests-19%2F19%20local%20Foundry-16130E) ![BNB Chain](https://img.shields.io/badge/BNB%20Chain-testnet%20ready-F0B90B) ![Flap](https://img.shields.io/badge/Flap-Pool%20Launch-B3261E) ![License](https://img.shields.io/badge/license-MIT-blue)
 
 **Anon devs post bail. Rug and it is slashed.**
 
@@ -18,7 +18,7 @@ Nobody trusts an anon launch. RugBond makes trust a number. The dev
 posts a bond in escrow, allocation sealed but provably capped and
 vested, LP locked, max wallet enforced. One fairness receipt card CT
 can screenshot. Objective rug triggers slash the bond to holders, and
-BundleHunters who prove a bundle get paid with identity sealed.
+BundleHunters who prove a bundle get a pull-payment bounty to their stored submitter wallet.
 
 The look is bail receipt and court ticket ephemera, not a crypto
 terminal. Paper cream, ink, manila. Red is reserved for AT RISK and SLASHED only. BONDED and fairness 92 print in ink. No
@@ -55,11 +55,12 @@ Bundle proven:
    fairness stays 92. Filed is not proven. 24h appeal window opens.
 4. Click **2. Verifier confirms**. Fairness drops 92 to 41, itemised
    formula printed on the ticket: 52 + 12 + 10 + 10 + 8 - 51 = 41.
-5. Click **3. Slash bond**. Payout stub tears and drops. Hunter paid
-   0.5 BNB identity sealed, holders claim 4.5 BNB, evidence hash
-   becomes public.
+5. Click **3. Slash bond**. Payout stub tears and drops. Hunter bounty
+   0.5 BNB is credited for pull withdraw to the stored submitter wallet,
+   holders claim 4.5 BNB, evidence hash was public since filing and its
+   content is revealed after slash.
 6. Click **Reset** and confirm the receipt returns to bonded, 92.
-7. Read `contracts/BondEscrow.sol`. Run `forge test`. Confirm 12 of 12
+7. Read `contracts/BondEscrow.sol`. Run `forge test`. Confirm 19 of 19
    pass, including cap enforced and verifier only slash.
 8. Read `docs/flap-integration.md` for the Flap Pool Launch path and
    the mainnet factory enablement limit, stated plainly.
@@ -93,7 +94,16 @@ argument in one screenshot.
   Refiling cannot overwrite or extend. Hunter bounty pays the stored
   submitter, never an address supplied at slash time.
 - Dev may dispute once in the 24h bundle appeal window; verifier resolves
-  before slash. LP-pull and dev-dump slashes are immediate by design.
+  before slash. No trigger slashes while a dispute is open, LP-pull and
+  dev-dump included. If the verifier never resolves within 7 days of the
+  dispute, anyone can expire it: unproven evidence is dismissed by
+  default and the bond cannot freeze forever.
+- Hunter bounty is pull-payment (`withdrawHunterBounty`), credited at
+  slash to the stored submitter. A reverting hunter contract cannot
+  block slash. Verifier can replace a squatting first-filer before slash.
+- Claim leaves are double-hashed. The claim root can be corrected until
+  the first claim; if none is posted within 30 days of slash, holders
+  fallback-claim pro rata by balance over the slash-time supply.
 - Fairness inputs are dev-declared until verifier attestation against the
   token and Flap; receipt exposes the attested flag.
 
@@ -105,12 +115,19 @@ Not deployed. No testnet transaction exists yet. Deploy prep:
 | Claim | Evidence |
 | --- | --- |
 | Bond card, fairness 92 | `testBondCardFairness92` |
-| Dev allocation cap enforced | `testDevAllocCapEnforced` |
+| Dev allocation cap and min locks enforced | `testDevAllocCapAndMinLocksEnforced` |
 | Filed at risk, appeal blocks slash, verifier confirms, fairness 41, slash pays hunter 0.5 plus holder pro rata, formula checked | `testBundleSlashPaysStoredHunterAndMerkleClaim` |
 | Bond releases after lock | `testReleaseAfterLock` |
 | Slash is verifier only | `testSlashVerifierOnly` |
+| Reverting hunter cannot block slash, pull bounty | `testRevertingHunterCannotBlockSlash` |
+| Dispute expiry fallback, bond not frozen | `testDisputeExpiryFallbackDismisses` |
+| All triggers blocked mid-dispute | `testAllSlashBlockedDuringDispute` |
+| Claim root replace before first claim only | `testClaimRootReplaceBeforeFirstClaimOnly` |
+| Double-hashed leaves | `testDoubleHashedLeaf` |
+| Claim-root timeout fallback claim | `testClaimRootTimeoutFallbackClaim` |
+| Verifier replaces squatting submitter | `testVerifierReplacesSquattingSubmitter` |
 
-Run: `forge test` (12 of 12 pass, Foundry, solc 0.8.24).
+Run: `forge test` (19 of 19 pass, Foundry, solc 0.8.24).
 
 ## Architecture
 
@@ -141,12 +158,14 @@ Testnet and preview come first and the demo says so.
   appeal reviewer. MVP contract takes one attester address set at
   deploy. Roadmap 2 of 3, then proof based verification. Dev appeal
   window is 24h after evidence filing.
-- Privacy is exact: dev and hunter identity sealed, allocation sealed
-  until reveal. Bond, triggers and payouts are public.
+- Privacy is exact: no identity beyond a wallet for dev or hunter,
+  allocation sealed until reveal, evidence hash public on filing with
+  content sealed. Bond, triggers and payouts are public.
 - Sybil defence is imperfect. Max wallet plus bundle evidence is
   defence in depth, not a guarantee.
-- Holder claim uses current token balance in the MVP. Production
-  needs a snapshot at slash time.
+- Holder claim is a Merkle snapshot distribution. Only if the verifier
+  never posts a claim root within 30 days of slash does the weaker
+  balance-based fallback claim unlock.
 - Flap Pool Launch mainnet access is gated by Flap audit and factory
   enablement. RugBond does not claim mainnet launch access today.
 

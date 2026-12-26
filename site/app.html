@@ -4,8 +4,8 @@
 <meta name="description" content="RugBond app: create a bonded launch ticket, file bundle evidence, claim the slash pool.">
 <meta property="og:type" content="website"><meta property="og:title" content="RugBond App · Post bail, hunt bundles, claim">
 <meta property="og:description" content="Bonded anon launches on Flap. Fairness receipt, bundle evidence, bond slashed to holders.">
-<meta property="og:url" content="https://userugbond.vercel.app/app"><meta property="og:image" content="https://userugbond.vercel.app/favicon.svg">
-<meta name="twitter:card" content="summary"><meta name="twitter:title" content="RugBond App · Post bail, hunt bundles, claim">
+<meta property="og:url" content="https://userugbond.vercel.app/app"><meta property="og:image" content="https://userugbond.vercel.app/og.png">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://userugbond.vercel.app/og.png"><meta name="twitter:title" content="RugBond App · Post bail, hunt bundles, claim">
 <meta name="twitter:description" content="Anon devs post bail. Rug and it is slashed.">
 <link rel="icon" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -121,7 +121,7 @@ footer a{color:var(--ink)}
 
 <div class="card"><div class="no">Verifier set v0</div><h3>Confirm, dismiss, slash</h3>
 <p class="note" id="verifierNote"></p>
-<p>Verifier 1 checks the bundle graph, Verifier 2 checks LP and vesting, Verifier 3 reviews appeals. MVP contract takes one attester address set at testnet deploy, roadmap 2 of 3. Dev may dispute once in the 24h window. LP-pull and dev-dump slashes are immediate by design.</p>
+<p>Verifier 1 checks the bundle graph, Verifier 2 checks LP and vesting, Verifier 3 reviews appeals. MVP contract takes one attester address set at testnet deploy, roadmap 2 of 3. Dev may dispute once in the 24h window. No trigger slashes while a dispute is open. If the verifier never resolves within 7 days, anyone can expire the dispute and the unproven evidence is dismissed by default. Hunter bounty is pull-payment to the stored submitter, and the verifier can replace a squatting first-filer before slash. Claim root can be corrected until the first claim, with a 30-day fallback claim if none is posted.</p>
 <div class="controls">
 <button class="btn" id="confirmBtn">Verifier confirms bundle</button>
 <button class="btn ghost" id="dismissBtn">Dismiss evidence</button>

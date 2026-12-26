@@ -49,7 +49,11 @@ contract BondEscrowTest {
         vm.warp(block.timestamp + 25 hours);
         uint256 hunterBefore = hunter.balance;
         vm.prank(verifier); esc.slash(id, BondEscrow.Trigger.BundleProven);
-        require(hunter.balance - hunterBefore == 0.5 ether, "stored hunter 10%");
+        require(hunter.balance == hunterBefore, "bounty credited, not pushed");
+        vm.prank(hunter); esc.withdrawHunterBounty(id);
+        require(hunter.balance - hunterBefore == 0.5 ether, "stored hunter pull 10%");
+        vm.prank(hunter);
+        try esc.withdrawHunterBounty(id) { revert("double withdraw"); } catch {}
         // Merkle snapshot: single entitlement leaf for holder 0.45
         bytes32 leaf = esc.claimLeaf(id, holder, 0.45 ether);
         vm.prank(verifier); esc.setClaimRoot(id, leaf);
@@ -86,7 +90,7 @@ contract BondEscrowTest {
         bytes32 leaf = esc.claimLeaf(a, holder, 4.5 ether);
         vm.prank(verifier); esc.setClaimRoot(a, leaf);
         vm.prank(holder); esc.claim(a, 4.5 ether, new bytes32[](0));
-        require(address(esc).balance == 5 ether, "other launch bond untouched");
+        require(address(esc).balance == 5.5 ether, "launch B 5 + hunter bounty due 0.5, untouched");
         vm.warp(block.timestamp + 31 days);
         uint256 before = dev.balance;
         vm.prank(dev); esc.releaseBond(b);
@@ -150,4 +154,85 @@ contract BondEscrowTest {
         uint256 id = _launch();
         try esc.slash(id, BondEscrow.Trigger.LpPulled) { revert("should fail"); } catch {}
     }
+    function testRevertingHunterCannotBlockSlash() public {
+        uint256 id = _launch();
+        Rejecter rej = new Rejecter(esc);
+        rej.file(id);
+        vm.warp(block.timestamp + 25 hours);
+        vm.prank(verifier); esc.slash(id, BondEscrow.Trigger.BundleProven); // must not revert
+        (,,,,,,,,,, uint256 remaining) = esc.receipt(id);
+        require(remaining == 4.5 ether, "pool set despite reverting hunter");
+        try rej.withdraw(id) { revert("rejects payment"); } catch {}
+        // due amount survives failed withdraw (checked via second attempt path)
+        try rej.withdraw(id) { revert("still due, still rejects"); } catch {}
+    }
+    function testDisputeExpiryFallbackDismisses() public {
+        uint256 id = _launch();
+        vm.prank(hunter); esc.submitEvidence(id, keccak256("c"), 3800);
+        vm.prank(dev); esc.disputeEvidence(id, keccak256("counter"));
+        try esc.expireDispute(id) { revert("too early"); } catch {}
+        vm.warp(block.timestamp + 8 days);
+        esc.expireDispute(id); // anyone, verifier never resolved
+        require(esc.evidenceHash(id) == bytes32(0), "evidence dismissed by default");
+        vm.warp(block.timestamp + 31 days);
+        vm.prank(dev); esc.releaseBond(id); // bond not frozen
+    }
+    function testAllSlashBlockedDuringDispute() public {
+        uint256 id = _launch();
+        vm.prank(hunter); esc.submitEvidence(id, keccak256("c"), 3800);
+        vm.prank(dev); esc.disputeEvidence(id, keccak256("counter"));
+        vm.warp(block.timestamp + 25 hours);
+        vm.prank(verifier);
+        try esc.slash(id, BondEscrow.Trigger.LpPulled) { revert("lp mid-dispute"); } catch {}
+        vm.prank(verifier);
+        try esc.slash(id, BondEscrow.Trigger.DevDumpPastCap) { revert("dump mid-dispute"); } catch {}
+        vm.prank(verifier); esc.resolveAppeal(id, true);
+        vm.prank(verifier); esc.slash(id, BondEscrow.Trigger.LpPulled);
+    }
+    function testClaimRootReplaceBeforeFirstClaimOnly() public {
+        uint256 id = _launch(); _slashBundle(id);
+        vm.prank(verifier); esc.setClaimRoot(id, keccak256("wrong-root"));
+        bytes32 leaf = esc.claimLeaf(id, holder, 0.45 ether);
+        vm.prank(verifier); esc.setClaimRoot(id, leaf); // correction allowed
+        vm.prank(holder); esc.claim(id, 0.45 ether, new bytes32[](0));
+        vm.prank(verifier);
+        try esc.setClaimRoot(id, keccak256("late")) { revert("locked after claim"); } catch {}
+    }
+    function testDoubleHashedLeaf() public {
+        bytes32 expected = keccak256(bytes.concat(keccak256(abi.encode(uint256(0), holder, uint256(1 ether)))));
+        require(esc.claimLeaf(0, holder, 1 ether) == expected, "double hash");
+        require(esc.claimLeaf(0, holder, 1 ether) != keccak256(abi.encode(uint256(0), holder, uint256(1 ether))), "not single");
+    }
+    function testClaimRootTimeoutFallbackClaim() public {
+        uint256 id = _launch(); _slashBundle(id); // no root posted
+        vm.prank(holder);
+        try esc.fallbackClaim(id) { revert("window open"); } catch {}
+        vm.warp(block.timestamp + 31 days);
+        uint256 before = holder.balance; // holder 100/1000 supply, pool 4.5
+        vm.prank(holder); uint256 amt = esc.fallbackClaim(id);
+        require(amt == 0.45 ether && holder.balance - before == amt, "fallback pro rata");
+        vm.prank(holder);
+        try esc.fallbackClaim(id) { revert("double fallback"); } catch {}
+    }
+    function testVerifierReplacesSquattingSubmitter() public {
+        uint256 id = _launch();
+        vm.prank(other); esc.submitEvidence(id, keccak256("junk-first"), 3000);
+        vm.prank(verifier); esc.replaceSubmitter(id, hunter);
+        (,,,,,,,,, address stored,) = esc.receipt(id);
+        require(stored == hunter, "submitter replaced");
+        vm.warp(block.timestamp + 25 hours);
+        vm.prank(verifier); esc.slash(id, BondEscrow.Trigger.BundleProven);
+        vm.prank(other);
+        try esc.withdrawHunterBounty(id) { revert("squatter gets nothing"); } catch {}
+        uint256 before = hunter.balance;
+        vm.prank(hunter); esc.withdrawHunterBounty(id);
+        require(hunter.balance - before == 0.5 ether, "real hunter paid");
+    }
+}
+contract Rejecter {
+    BondEscrow esc;
+    constructor(BondEscrow _esc) { esc = _esc; }
+    function file(uint256 id) external { esc.submitEvidence(id, keccak256("cluster"), 3800); }
+    function withdraw(uint256 id) external { esc.withdrawHunterBounty(id); }
+    receive() external payable { revert("no ETH"); }
 }

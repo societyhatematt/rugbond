@@ -17,9 +17,17 @@ pragma solidity ^0.8.24;
 ///  - BundleProven: evidence filed -> 24h appeal window. Dev may dispute
 ///    once with a counter-hash. Verifier resolves the dispute; slash only
 ///    after the window AND (no dispute OR dispute rejected).
-///  - LpPulled / DevDumpPastCap: objective, funds already moving, slash is
-///    immediate with no appeal window. Bounty still only to the stored
-///    evidence submitter, if one filed.
+///  - LpPulled / DevDumpPastCap: objective, slash is immediate with no
+///    appeal window UNLESS a dispute is open: no trigger slashes mid-dispute.
+///  - Dispute deadline: verifier must resolve within DISPUTE_WINDOW of the
+///    dispute, else anyone may expireDispute(), which dismisses the
+///    unproven evidence (default: no slash on unresolved proof, bond
+///    releasable on schedule). The bond can never freeze forever.
+/// Hunter bounty is pull-payment: slash only credits hunterBountyDue, the
+/// stored submitter withdraws. A reverting hunter contract cannot block slash.
+/// Claim root may be replaced by the verifier until the first claim. If no
+/// root is posted within CLAIM_ROOT_WINDOW of slash, holders may fallback
+/// claim pro rata by token balance over the slash-time snapshot supply.
 contract BondEscrow {
     enum Trigger { None, LpPulled, DevDumpPastCap, BundleProven }
 
@@ -31,7 +39,11 @@ contract BondEscrow {
         uint256 holderPoolRemaining;  // decremented on every claim, per launch
         uint256 snapshotSupply;       // token supply recorded at slash
         bytes32 claimRoot;            // Merkle root of holder entitlements
-        address hunter;               // stored evidence submitter, paid directly
+        address hunter;               // stored evidence submitter (verifier may replace pre-slash)
+        uint256 hunterBountyDue;      // pull-payment credit set at slash
+        uint256 claimCount;           // successful holder claims
+        uint64 slashedAt;
+        uint64 disputeDeadline;
         uint16 clusterBps;
         uint16 devAllocBps;
         uint16 maxWalletBps;
@@ -60,6 +72,8 @@ contract BondEscrow {
     uint16 public constant BUNDLE_THRESHOLD_BPS = 3000;
     uint64 public constant APPEAL_WINDOW = 24 hours;
     uint64 public constant MIN_LOCK_DAYS = 7;
+    uint64 public constant DISPUTE_WINDOW = 7 days;
+    uint64 public constant CLAIM_ROOT_WINDOW = 30 days;
 
     Launch[] public launches;
     mapping(uint256 => mapping(address => bool)) public claimed;
@@ -71,6 +85,10 @@ contract BondEscrow {
     event EvidenceDisputed(uint256 indexed id, bytes32 appealHash);
     event AppealResolved(uint256 indexed id, bool evidenceStands);
     event EvidenceDismissed(uint256 indexed id);
+    event SubmitterReplaced(uint256 indexed id, address indexed oldHunter, address indexed newHunter);
+    event DisputeExpired(uint256 indexed id);
+    event HunterBountyWithdrawn(uint256 indexed id, address indexed hunter, uint256 amount);
+    event FallbackClaimed(uint256 indexed id, address indexed holder, uint256 amount, uint256 poolRemaining);
     event Slashed(uint256 indexed id, Trigger trigger, address hunter, uint256 hunterBounty, uint256 holderPool, uint8 fairness);
     event ClaimRootSet(uint256 indexed id, bytes32 root, uint256 holderPool);
     event HolderClaimed(uint256 indexed id, address indexed holder, uint256 amount, uint256 poolRemaining);
@@ -151,6 +169,7 @@ contract BondEscrow {
         require(counterHash != bytes32(0), "hash");
         l.appealed = true;
         l.appealHash = counterHash;
+        l.disputeDeadline = uint64(block.timestamp) + DISPUTE_WINDOW;
         emit EvidenceDisputed(id, counterHash);
     }
 
@@ -172,11 +191,32 @@ contract BondEscrow {
         _dismiss(id, l);
     }
 
+    /// Anyone may expire an unresolved dispute after DISPUTE_WINDOW.
+    /// Default fallback dismisses the unproven evidence.
+    function expireDispute(uint256 id) external {
+        Launch storage l = launches[id];
+        require(l.atRisk && l.appealed && !l.appealResolved, "no open dispute");
+        require(block.timestamp >= l.disputeDeadline, "dispute window open");
+        emit DisputeExpired(id);
+        _dismiss(id, l);
+    }
+
+    /// Verifier confirms/replaces the winning submitter before slash, so a
+    /// first-filer squatting the slot with junk evidence cannot keep the
+    /// bounty. Replacement is public via event.
+    function replaceSubmitter(uint256 id, address newHunter) external onlyVerifier {
+        Launch storage l = launches[id];
+        require(l.atRisk && !l.slashed && !l.released, "no open evidence");
+        require(newHunter != address(0), "hunter");
+        emit SubmitterReplaced(id, l.hunter, newHunter);
+        l.hunter = newHunter;
+    }
+
     function _dismiss(uint256 id, Launch storage l) internal {
         evidenceHash[id] = bytes32(0);
         l.hunter = address(0); l.clusterBps = 0; l.atRisk = false;
         l.evidenceFiledAt = 0; l.appealUntil = 0;
-        l.appealed = false; l.appealResolved = false; l.appealUpheld = false;
+        l.appealed = false; l.appealResolved = false; l.appealUpheld = false; l.disputeDeadline = 0;
         l.appealHash = bytes32(0);
         emit EvidenceDismissed(id);
     }
@@ -187,42 +227,56 @@ contract BondEscrow {
         Launch storage l = launches[id];
         require(!l.slashed && !l.released, "closed");
         require(trigger != Trigger.None, "trigger");
+        require(!l.appealed || l.appealResolved, "dispute open");
         if (trigger == Trigger.BundleProven) {
             require(l.atRisk, "no evidence filed");
             require(block.timestamp >= l.appealUntil, "appeal window open");
             require(!l.appealed || (l.appealResolved && l.appealUpheld), "appeal unresolved");
         }
         l.slashed = true; l.trigger = trigger; l.atRisk = false;
+        l.slashedAt = uint64(block.timestamp);
         if (trigger == Trigger.BundleProven) l.fairness = 41;
         uint256 bounty = l.hunter == address(0) ? 0 : (l.bond * HUNTER_BOUNTY_BPS) / 10000;
         l.holderPool = l.bond - bounty;
         l.holderPoolRemaining = l.holderPool;
         // Snapshot supply at slash for entitlement computation offchain.
         try IERC20Like(l.token).totalSupply() returns (uint256 s) { l.snapshotSupply = s; } catch {}
-        address hunter = l.hunter;
-        emit Slashed(id, trigger, hunter, bounty, l.holderPool, l.fairness);
-        if (bounty > 0) {
-            (bool ok, ) = hunter.call{value: bounty}("");
-            require(ok, "bounty pay");
-        }
+        l.hunterBountyDue = bounty; // pull payment, never pushed in slash
+        emit Slashed(id, trigger, l.hunter, bounty, l.holderPool, l.fairness);
+    }
+
+    /// Stored submitter withdraws the credited bounty. A hunter contract
+    /// that rejects payment only blocks its own withdrawal, never slash.
+    function withdrawHunterBounty(uint256 id) external returns (uint256 amount) {
+        Launch storage l = launches[id];
+        require(msg.sender == l.hunter, "hunter only");
+        amount = l.hunterBountyDue;
+        require(amount > 0, "no bounty due");
+        l.hunterBountyDue = 0;
+        emit HunterBountyWithdrawn(id, msg.sender, amount);
+        (bool ok, ) = msg.sender.call{value: amount}("");
+        require(ok, "bounty pay");
     }
 
     /// Verifier publishes Merkle root of holder entitlements computed from
-    /// balances at slash time: leaf = keccak256(abi.encode(id, holder, amount)).
+    /// balances at slash time. Leaf is double-hashed (see claimLeaf).
+    /// Root may be corrected/replaced until the first successful claim.
     /// Snapshot distribution stops claim-transfer-claim draining: entitlement
     /// is bound to the snapshot holder and amount, pool decrements per claim
     /// and can never exceed this launch's holderPool.
     function setClaimRoot(uint256 id, bytes32 root) external onlyVerifier {
         Launch storage l = launches[id];
         require(l.slashed, "not slashed");
-        require(l.claimRoot == bytes32(0), "root locked");
+        require(l.claimCount == 0, "root locked after first claim");
         require(root != bytes32(0), "root");
         l.claimRoot = root;
         emit ClaimRootSet(id, root, l.holderPool);
     }
 
     function claimLeaf(uint256 id, address holder, uint256 amount) public pure returns (bytes32) {
-        return keccak256(abi.encode(id, holder, amount));
+        // Double hash: leaf preimage can never be reinterpreted as an
+        // internal node (second-preimage protection).
+        return keccak256(bytes.concat(keccak256(abi.encode(id, holder, amount))));
     }
 
     function claim(uint256 id, uint256 amount, bytes32[] calldata proof) external returns (uint256) {
@@ -238,11 +292,36 @@ contract BondEscrow {
         }
         require(node == l.claimRoot, "bad proof");
         claimed[id][msg.sender] = true;
+        l.claimCount += 1;
         l.holderPoolRemaining -= amount;
         emit HolderClaimed(id, msg.sender, amount, l.holderPoolRemaining);
         (bool ok, ) = msg.sender.call{value: amount}("");
         require(ok, "claim pay");
         return amount;
+    }
+
+    /// Timeout fallback: if the verifier never posts a claim root within
+    /// CLAIM_ROOT_WINDOW of slash, holders claim pro rata by current token
+    /// balance over the slash-time snapshot supply, once per wallet, capped
+    /// by the remaining pool. Weaker than the Merkle snapshot (transfer
+    /// reuse is possible), so it only unlocks after verifier failure.
+    function fallbackClaim(uint256 id) external returns (uint256 amount) {
+        Launch storage l = launches[id];
+        require(l.slashed, "not slashed");
+        require(l.claimRoot == bytes32(0), "root posted, use claim");
+        require(block.timestamp >= uint256(l.slashedAt) + CLAIM_ROOT_WINDOW, "root window open");
+        require(!claimed[id][msg.sender], "claimed");
+        require(l.snapshotSupply > 0, "no snapshot supply");
+        uint256 bal = IERC20Like(l.token).balanceOf(msg.sender);
+        require(bal > 0, "no balance");
+        amount = (l.holderPool * bal) / l.snapshotSupply;
+        require(amount > 0 && amount <= l.holderPoolRemaining, "exceeds pool");
+        claimed[id][msg.sender] = true;
+        l.claimCount += 1;
+        l.holderPoolRemaining -= amount;
+        emit FallbackClaimed(id, msg.sender, amount, l.holderPoolRemaining);
+        (bool ok, ) = msg.sender.call{value: amount}("");
+        require(ok, "claim pay");
     }
 
     function releaseBond(uint256 id) external {
@@ -279,4 +358,4 @@ contract BondEscrow {
     }
 }
 
-interface IERC20Like { function totalSupply() external view returns (uint256); }
+interface IERC20Like { function totalSupply() external view returns (uint256); function balanceOf(address) external view returns (uint256); }
