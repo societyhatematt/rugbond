@@ -103,7 +103,7 @@ footer a{color:var(--ink)}
 <p class="error" id="claimError" role="alert"></p>
 <p class="ok-note" id="claimNote"></p>
 <div class="controls"><button class="btn ghost" id="calcBtn">Calculate</button><button class="btn green" id="claimBtn">Claim</button></div>
-<p class="note">Holder pool is 90% of bond after hunter 10%. Claims deduct from the pool, over-claiming is rejected.</p></div>
+<p class="note">Holder pool is 90% of bond after hunter 10%. Claims deduct from the pool, over-claiming is rejected. Onchain, holders claim against the verifier Merkle root; the 30-day getPastVotes fallback covers only delegated checkpoint-token holders, standard ERC20 holders rely on that root (bonded root guarantee is mainnet roadmap).</p></div>
 </div>
 
 <div class="bottom">
@@ -127,13 +127,14 @@ footer a{color:var(--ink)}
 
 <div class="card"><div class="no">Verifier set v0</div><h3>Confirm, dismiss, slash</h3>
 <p class="note" id="verifierNote"></p>
-<p>Verifier 1 checks the bundle graph, Verifier 2 checks LP and vesting, Verifier 3 reviews appeals. MVP contract takes one attester address set at testnet deploy, roadmap 2 of 3. Dev may dispute once in the 24h appeal window. No trigger slashes while a dispute is open. If the verifier never resolves within 72h, anyone can expire the dispute and the unproven evidence is dismissed by default. Hunter bounty is pull-payment to the stored submitter, and the verifier can replace a squatting first-filer before slash. Claim root can be corrected until the first claim, with a 30-day fallback claim if none is posted.</p>
+<p>Verifier 1 checks the bundle graph, Verifier 2 checks LP and vesting, Verifier 3 reviews appeals. MVP contract takes one attester address set at testnet deploy, roadmap 2 of 3. Dev may dispute once in the 24h appeal window. No trigger slashes while a dispute is open. If the verifier never resolves within 72h, anyone can expire the dispute and the unproven evidence is dismissed by default. Hunter bounty is pull-payment to the stored submitter, and the verifier can replace a squatting first-filer before slash. Claim root can be corrected until the first claim. The 30-day fallback claim only works for ERC20Votes-style checkpoint tokens where holders delegated before the slash block: standard ERC20s have no getPastVotes and non-delegated holders read 0, so they rely strictly on the verifier posting the Merkle claim root. Roadmap before mainnet: a bonded fallback root guarantee, verifier bond at risk if no root is posted by the deadline and a permissionless bonded root poster with a challenge window.</p>
 <div class="controls">
 <button class="btn ghost" id="disputeBtn">Dev disputes evidence</button>
+<button class="btn ghost" id="resolveBtn">Verifier resolves: evidence stands</button>
 <button class="btn" id="confirmBtn">Verifier confirms bundle</button>
 <button class="btn ghost" id="dismissBtn">Dismiss evidence</button>
 <button class="btn red" id="slashBtn">Slash bond</button></div>
-<p class="note">Appeal timer: 24h to dispute after filing, verifier resolves within 72h or anyone expires the dispute and evidence is dismissed. Demo compresses both windows into clicks. No slash while a dispute is open.</p>
+<p class="note">Appeal timer: 24h to dispute after filing, verifier resolves within 72h or anyone expires the dispute and evidence is dismissed. Demo compresses both windows into clicks. Confirm and slash stay blocked while a dispute is open, until the verifier resolves it (evidence stands) or dismisses the evidence.</p>
 <p class="error" id="verifierError" role="alert"></p><p class="ok-note" id="verifierOk"></p></div>
 </div>
 </main>
@@ -182,11 +183,12 @@ function render(){
  $('rVerdict').textContent=t.status==='Slashed'?'Bond slashed. Holders claim the pool.':t.status==='Proven'?'Bundle proven. Fairness dropped, ready to slash.':t.status==='At risk'?(t.disputed?'Disputed. Slash paused until verifier resolves within 72h.':'Filed is not proven. Fairness holds, 24h appeal open.'):'Clean launch. Bond returns if dev behaves.';
  $('rPayout').hidden=t.status!=='Slashed';
  if(t.status==='Slashed'){$('rHunter').textContent=fmt(t.bond*0.1)+' BNB';$('rPool').textContent=fmt(t.pool)+' BNB';$('rHash').textContent=t.hash||'hash public since filing'}
- $('confirmBtn').disabled=!(t.status==='At risk'&&!t.proven);
+ $('confirmBtn').disabled=!(t.status==='At risk'&&!t.proven&&!t.disputed);
+ $('resolveBtn').disabled=!(t.status==='At risk'&&t.disputed);
  $('dismissBtn').disabled=!(t.status==='At risk'||t.status==='Proven');
  $('disputeBtn').disabled=!(t.status==='At risk'&&!t.disputed);
- $('slashBtn').disabled=t.status!=='Proven';
- $('verifierNote').textContent='Selected '+t.id+' $'+t.ticker+': '+t.status.toUpperCase()+(t.status==='Proven'?', ready to slash.':t.disputed?', dispute open, slash paused.':t.status==='At risk'?', awaiting verifier after appeal.':'.');
+ $('slashBtn').disabled=!(t.status==='Proven'&&!t.disputed);
+ $('verifierNote').textContent='Selected '+t.id+' $'+t.ticker+': '+t.status.toUpperCase()+(t.status==='Proven'?', ready to slash.':t.disputed?', dispute open, confirm and slash blocked until resolved or dismissed.':t.status==='At risk'?', awaiting verifier after appeal.':'.');
 }
 $('createBtn').onclick=()=>{
  const name=$('fName').value.trim(),ticker=$('fTicker').value.trim().toUpperCase(),bond=+$('fBond').value,dev=+$('fDev').value,max=+$('fMax').value,lock=+$('fLock').value;
@@ -222,16 +224,20 @@ $('hunterBtn').onclick=()=>{
 };
 $('disputeBtn').onclick=()=>{const t=sel();if(!t||t.status!=='At risk'||t.disputed){$('verifierError').textContent='Dispute needs filed, undisputed evidence.';return}
  t.disputed=true;$('verifierError').textContent='';render();
- $('verifierOk').textContent='Dev disputed '+t.id+'. Slash paused; verifier resolves within 72h (demo: next click). Confirm = evidence stands, Dismiss = evidence falls.'};
+ $('verifierOk').textContent='Dev disputed '+t.id+'. Confirm and slash blocked; verifier resolves within 72h. Resolve = evidence stands, then confirm. Dismiss = evidence falls.'};
+$('resolveBtn').onclick=()=>{const t=sel();if(!t||t.status!=='At risk'||!t.disputed){$('verifierError').textContent='Resolve needs an open dispute.';return}
+ t.disputed=false;$('verifierError').textContent='';render();
+ $('verifierOk').textContent='Dispute resolved on '+t.id+': evidence stands. Confirm is unblocked.'};
 $('confirmBtn').onclick=()=>{const t=sel();if(!t||t.status!=='At risk'||t.proven){$('verifierError').textContent='Already proven or no evidence to confirm.';return}
- t.proven=true;t.disputed=false;t.status='Proven';t.fairness=Math.max(0,t.fairness-51);
+ if(t.disputed){$('verifierError').textContent='Blocked: dispute open. Verifier must resolve or dismiss before confirm.';return}
+ t.proven=true;t.status='Proven';t.fairness=Math.max(0,t.fairness-51);
  t.evidence=t.cluster+'% supply, 1 source, proven';$('verifierError').textContent='';render();
  $('verifierOk').textContent='PROVEN on '+t.id+'. Fairness '+t.fairness+'. Slash is armed.'};
 $('dismissBtn').onclick=()=>{const t=sel();if(!t||!(t.status==='At risk'||t.status==='Proven'))return;
  t.status='Bonded';t.proven=false;t.disputed=false;t.evidence='dismissed by verifier, none active';t.hash='';t.cluster=0;
  if(t.fairness<60)t.fairness=fairness(t.dev,t.max,t.lock);
  $('verifierError').textContent='';render();$('verifierOk').textContent='Evidence dismissed on '+t.id+'. Stamp back to BONDED, fairness '+t.fairness+'.'};
-$('slashBtn').onclick=()=>{const t=sel();if(!t||t.status!=='Proven'){$('verifierError').textContent='Slash needs a PROVEN bundle first.';return}
+$('slashBtn').onclick=()=>{const t=sel();if(!t||t.status!=='Proven'||t.disputed){$('verifierError').textContent=t&&t.disputed?'Blocked: dispute open, no slash mid-dispute.':'Slash needs a PROVEN bundle first.';return}
  t.status='Slashed';t.pool=t.bond*0.9;t.claimedPct=0;$('verifierError').textContent='';render();
  $('verifierOk').textContent='SLASHED '+t.id+'.';$('claimNote').textContent='Slashed '+t.id+'. Hunter '+fmt(t.bond*0.1)+' BNB pull-payment, holder pool '+fmt(t.pool)+' BNB ready in Claim.'};
 function claimCalc(){

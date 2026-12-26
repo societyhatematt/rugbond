@@ -107,9 +107,17 @@ argument in one screenshot.
 - Claim leaves are double-hashed. The claim root can be corrected until
   the first claim; if none is posted within 30 days of slash, holders
   fallback-claim pro rata by snapshot balance at the slash block
-  (ERC20Votes checkpoint) over slash-time supply. Transferring after
-  slash cannot create a second entitlement, and tokens without
-  checkpoints revert on fallback, they use the Merkle root path.
+  (ERC20Votes `getPastVotes` checkpoint) over slash-time supply.
+  Transferring after slash cannot create a second entitlement.
+  Fallback assumption, exact: most launch tokens are standard ERC20s
+  with no `getPastVotes`, so fallback reverts for them, and on real
+  ERC20Votes tokens a holder who never delegated reads 0. Standard
+  ERC20 and non-delegated holders rely strictly on the verifier
+  posting the Merkle claim root; if the verifier never posts it, that
+  pool stays stranded in this MVP. Mainnet roadmap: a bonded fallback
+  root guarantee, verifier bond at risk if no root is posted by the
+  deadline, plus a permissionless bonded root poster with a challenge
+  window, before real funds rely on this.
 - Bundle fairness is computed (score minus 51, floored at 0), never
   hardcoded to 41. A dev at 4 percent scores 80 and drops to 29.
 - Timing parameters are capped in the constructor at production values
@@ -224,8 +232,13 @@ Testnet and preview come first and the demo says so.
   defence in depth, not a guarantee.
 - Holder claim is a Merkle snapshot distribution. Only if the verifier
   never posts a claim root within 30 days of slash does the snapshot
-  checkpoint fallback claim unlock, and only for tokens with
-  ERC20Votes-style checkpoints.
+  checkpoint fallback claim unlock, and only for delegated holders of
+  ERC20Votes-style checkpoint tokens. Standard ERC20 tokens have no
+  `getPastVotes` and non-delegated holders read 0, so they rely
+  strictly on the verifier Merkle root, with the pool stranded if it
+  is never posted. Bonded fallback root guarantee (verifier bond at
+  risk, permissionless bonded root poster, challenge window) is
+  mainnet roadmap, not in this MVP.
 - Flap Pool Launch mainnet access is gated by Flap audit and factory
   enablement. RugBond does not claim mainnet launch access today.
 

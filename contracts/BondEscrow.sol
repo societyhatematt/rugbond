@@ -28,6 +28,15 @@ pragma solidity ^0.8.24;
 /// Claim root may be replaced by the verifier until the first claim. If no
 /// root is posted within CLAIM_ROOT_WINDOW of slash, holders may fallback
 /// claim pro rata by token balance over the slash-time snapshot supply.
+/// FALLBACK ASSUMPTION, exact: fallbackClaim reads ERC20Votes
+/// getPastVotes at the slash block. Standard ERC20 launch tokens do not
+/// implement getPastVotes, so fallback reverts for them, and on real
+/// ERC20Votes tokens a holder who never delegated reads 0. Those holders
+/// rely STRICTLY on the verifier posting the Merkle claim root; if the
+/// verifier never posts it, their pool stays stranded in this MVP.
+/// Mainnet roadmap: bonded fallback root guarantee (verifier bond at risk
+/// if no root by the deadline, plus a permissionless bonded root poster
+/// with a challenge window) before real funds rely on this.
 contract BondEscrow {
     enum Trigger { None, LpPulled, DevDumpPastCap, BundleProven }
 
@@ -322,8 +331,10 @@ contract BondEscrow {
     /// over the slash-time snapshot supply, once per wallet, pool-capped.
     /// Transferring after slash cannot create a second entitlement: the
     /// recipient snapshot balance is what counts, not current balance.
-    /// Tokens without checkpoints revert here; those holders use the
-    /// Merkle claim root path.
+    /// Tokens without checkpoints revert here, and non-delegated
+    /// ERC20Votes holders read 0: standard ERC20 and non-delegated
+    /// holders rely strictly on the verifier Merkle claim root. See the
+    /// contract notice for the bonded fallback root guarantee roadmap.
     function fallbackClaim(uint256 id) external returns (uint256 amount) {
         Launch storage l = launches[id];
         require(l.slashed, "not slashed");
