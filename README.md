@@ -1,6 +1,6 @@
 # RugBond
 
-![Solidity](https://img.shields.io/badge/Solidity-0.8.24-16130E) ![Foundry](https://img.shields.io/badge/tests-5%2F5%20pass-22c55e) ![BNB Chain](https://img.shields.io/badge/BNB%20Chain-testnet%20ready-F0B90B) ![Flap](https://img.shields.io/badge/Flap-Pool%20Launch-B3261E) ![License](https://img.shields.io/badge/license-MIT-blue)
+![Solidity](https://img.shields.io/badge/Solidity-0.8.24-16130E) ![Foundry](https://img.shields.io/badge/tests-5%2F5%20local%20Foundry-16130E) ![BNB Chain](https://img.shields.io/badge/BNB%20Chain-testnet%20ready-F0B90B) ![Flap](https://img.shields.io/badge/Flap-Pool%20Launch-B3261E) ![License](https://img.shields.io/badge/license-MIT-blue)
 
 **Anon devs post bail. Rug and it is slashed.**
 
@@ -21,11 +21,12 @@ can screenshot. Objective rug triggers slash the bond to holders, and
 BundleHunters who prove a bundle get paid with identity sealed.
 
 The look is bail receipt and court ticket ephemera, not a crypto
-terminal. Paper cream, ink, stamp red, ink, manila. No
+terminal. Paper cream, ink, manila. Red is reserved for AT RISK and SLASHED only. BONDED and fairness 92 print in ink. No
 gradients, no glass. The launch is a perforated bail ticket with
 dotted rows and a printed fairness total. Slash lands as a huge red
 SLASHED stamp and the ticket tears. Logo: a rotated double rule
-rubber stamp, RB. Motion prints, flips, slams and tears, and
+rubber stamp, RB. Note: an earlier ProofSwarm swarm logo was tried and
+replaced, it fought the paper ticket UI. Motion prints, flips, slams and tears, and
 reduced motion is respected.
 
 This is a testnet prototype. It is not audited and the demo holds no
@@ -50,25 +51,28 @@ Bundle proven:
 1. Open `site/index.html` or the preview file. No wallet needed.
 2. Read the fairness receipt: 5 BNB bond, dev 3 percent locked 30
    days, max wallet 1 percent, LP locked, fairness 92.
-3. Click **Submit bundle evidence**. Fairness drops 92 to 41.
-   Evidence stays sealed.
-4. Click **Verifier confirms, slash bond**. Hunter paid 0.5 BNB with
-   identity sealed. Holders claim 4.5 BNB pro rata.
-5. Click **Reset** and confirm the receipt returns to bonded, 92.
-6. Read `contracts/BondEscrow.sol`. Run `forge test`. Confirm 5 of 5
+3. Click **1. File bundle evidence**. Ticket stamps AT RISK,
+   fairness stays 92. Filed is not proven. 24h appeal window opens.
+4. Click **2. Verifier confirms**. Fairness drops 92 to 41, itemised
+   formula printed on the ticket: 52 + 12 + 10 + 10 + 8 - 51 = 41.
+5. Click **3. Slash bond**. Payout stub tears and drops. Hunter paid
+   0.5 BNB identity sealed, holders claim 4.5 BNB, evidence hash
+   becomes public.
+6. Click **Reset** and confirm the receipt returns to bonded, 92.
+7. Read `contracts/BondEscrow.sol`. Run `forge test`. Confirm 5 of 5
    pass, including cap enforced and verifier only slash.
-7. Read `docs/flap-integration.md` for the Flap Pool Launch path and
+8. Read `docs/flap-integration.md` for the Flap Pool Launch path and
    the mainnet factory enablement limit, stated plainly.
 
-Steps 1 to 7 do not sign a transaction or spend BNB.
+Steps 1 to 8 do not sign a transaction or spend BNB.
 
 ## How it works
 
 | Step | Mechanism |
 | --- | --- |
-| Post bond | Dev escrows BNB in `BondEscrow`. Dev allocation is a sealed hash commitment, capped at 5 percent, vested. |
+| Post bond | Dev escrows BNB in `BondEscrow`. Demo dev allocation is 3 percent, under the 5 percent cap, sealed hash commitment, vested 30 days. Ticket shows token name, ticker and Flap link. |
 | Fairness receipt | `receipt(id)` returns bond, dev percent, max wallet, locks and fairness score in one call. |
-| BundleHunter | Anyone submits sealed evidence hash plus cluster size. At 30 percent or more cluster, fairness drops to 41. |
+| BundleHunter | Anyone files sealed evidence. Ticket stamps AT RISK, fairness stays 92, 24h appeal window. Verifier confirms objective cluster, fairness drops to 41. Evidence hash public after slash. |
 | Slash | Verifier confirms an objective trigger only: LP pulled, dev dump past cap, bundle proven. Hunter gets 10 percent, holders claim the rest pro rata. |
 | Release | No rug and locks expired: dev gets the bond back. Behaving is free. |
 
@@ -77,13 +81,16 @@ calls, and the bond returns if they behave. Traders adopt because
 bundles and rugs are the daily pain, and the receipt settles the
 argument in one screenshot.
 
-## Proof
+## Proof, local Foundry only
+
+Not deployed. No testnet transaction exists yet. Deploy prep:
+`docs/testnet-deploy.md` and `script/deploy-testnet.sh`, no keys in repo.
 
 | Claim | Evidence |
 | --- | --- |
 | Bond card, fairness 92 | `testBondCardFairness92` |
 | Dev allocation cap enforced | `testDevAllocCapEnforced` |
-| Bundle evidence drops fairness to 41, slash pays hunter 0.5 BNB plus holder pro rata | `testBundleEvidenceDropsFairnessAndSlashPays` |
+| Filed at risk, appeal blocks slash, verifier confirms, fairness 41, slash pays hunter 0.5 plus holder pro rata, formula checked | `testBundleEvidenceDropsFairnessAndSlashPays` |
 | Bond releases after lock | `testReleaseAfterLock` |
 | Slash is verifier only | `testSlashVerifierOnly` |
 
@@ -113,8 +120,11 @@ Testnet and preview come first and the demo says so.
 
 - Testnet and preview prototype, not audited, no real funds in the
   demo. The site demo is simulated in the browser.
-- Slash triggers are objective only. A verifier attests in the MVP.
-  Proof based verification is the roadmap.
+- Slash triggers are objective only. Verifier Set v0 named roles:
+  Verifier 1 objective graph, Verifier 2 LP and vesting, Verifier 3
+  appeal reviewer. MVP contract takes one attester address set at
+  deploy. Roadmap 2 of 3, then proof based verification. Dev appeal
+  window is 24h after evidence filing.
 - Privacy is exact: dev and hunter identity sealed, allocation sealed
   until reveal. Bond, triggers and payouts are public.
 - Sybil defence is imperfect. Max wallet plus bundle evidence is
@@ -130,10 +140,12 @@ Testnet and preview come first and the demo says so.
 - `contracts/MockToken.sol` test token
 - `test/BondEscrow.t.sol` Foundry tests
 - `site/index.html` landing plus live demo simulation
-- `site/favicon.svg` shield slash logo
+- `site/favicon.svg` rubber stamp RB logo
 - `assets/rugbond-logo.svg` logo
 - `assets/rugbond-banner.svg` README banner
 - `docs/flap-integration.md` Flap Pool Launch notes
+- `docs/testnet-deploy.md` testnet deploy prep, not deployed
+- `script/deploy-testnet.sh` deploy prep script, no keys
 
 ## Topics
 

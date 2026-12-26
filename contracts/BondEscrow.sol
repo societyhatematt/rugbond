@@ -22,9 +22,14 @@ contract BondEscrow {
         uint16 maxWalletBps;     // e.g. 100 = 1%
         uint64 vestUntil;
         uint64 lpLockUntil;
+        uint64 vestDays;
+        uint64 lpLockDays;
         uint8 fairness;          // 0-100, starts high, drops on proven bundle
         bool slashed;
         bool released;
+        bool atRisk;           // evidence filed, verifier pending
+        uint64 evidenceFiledAt;
+        uint64 appealUntil;    // dev appeal window ends
         bytes32 devAllocCommit;  // sealed allocation commitment
         Trigger trigger;
     }
@@ -33,6 +38,7 @@ contract BondEscrow {
     uint16 public constant MAX_DEV_ALLOC_BPS = 500;   // 5%
     uint16 public constant HUNTER_BOUNTY_BPS = 1000;  // 10% of bond
     uint16 public constant BUNDLE_THRESHOLD_BPS = 3000; // 30% one cluster
+    uint64 public constant APPEAL_WINDOW = 24 hours; // dev may appeal filed evidence
 
     Launch[] public launches;
     mapping(uint256 => mapping(address => bool)) public claimed;
@@ -57,8 +63,8 @@ contract BondEscrow {
         id = launches.length;
         launches.push(Launch(msg.sender, token, msg.value, 0, devAllocBps, maxWalletBps,
             uint64(block.timestamp) + vestDays * 1 days,
-            uint64(block.timestamp) + lpLockDays * 1 days,
-            fairness, false, false, devAllocCommit, Trigger.None));
+            uint64(block.timestamp) + lpLockDays * 1 days, vestDays, lpLockDays,
+            fairness, false, false, false, 0, 0, devAllocCommit, Trigger.None));
         emit BondPosted(id, msg.sender, token, msg.value, devAllocBps, launches[id].vestUntil, fairness);
     }
 
@@ -80,9 +86,11 @@ contract BondEscrow {
         evidenceHash[id] = _evidenceHash;
         emit EvidenceSubmitted(id, _evidenceHash, clusterBps);
         if (clusterBps >= BUNDLE_THRESHOLD_BPS) {
-            // fairness drops immediately on credible threshold claim;
-            // slash still needs verifier confirmation of objective graph.
-            l.fairness = 41;
+            // Filed is not proven: ticket goes AT RISK, fairness stays
+            // printed until the verifier confirms after the appeal window.
+            l.atRisk = true;
+            l.evidenceFiledAt = uint64(block.timestamp);
+            l.appealUntil = uint64(block.timestamp) + APPEAL_WINDOW;
         }
     }
 
@@ -93,6 +101,10 @@ contract BondEscrow {
         Launch storage l = launches[id];
         require(!l.slashed && !l.released, "closed");
         require(trigger != Trigger.None, "trigger");
+        if (trigger == Trigger.BundleProven) {
+            require(l.atRisk, "no evidence filed");
+            require(block.timestamp >= l.appealUntil, "appeal window open");
+        }
         l.slashed = true; l.trigger = trigger;
         if (trigger == Trigger.BundleProven) l.fairness = 41;
         uint256 bounty = (l.bond * HUNTER_BOUNTY_BPS) / 10000;
@@ -129,10 +141,25 @@ contract BondEscrow {
         emit BondReleased(id, l.dev, l.bond);
     }
 
+    /// Itemised fairness formula, printed on the receipt.
+    /// base 52 + dev<=3% 12 + maxWallet<=1% 10 + vest>=30d 10 + lp>=30d 8
+    /// minus 51 when a bundle is proven. Demo: 92, proven bundle: 41.
+    function fairnessBreakdown(uint256 id) external view returns (uint8 base, uint8 devPts,
+        uint8 maxWalletPts, uint8 vestPts, uint8 lpPts, uint8 bundlePenalty, uint8 total) {
+        Launch storage l = launches[id];
+        base = 52;
+        devPts = l.devAllocBps <= 300 ? 12 : 0;
+        maxWalletPts = l.maxWalletBps <= 100 ? 10 : 0;
+        vestPts = l.vestDays >= 30 ? 10 : 0;
+        lpPts = l.lpLockDays >= 30 ? 8 : 0;
+        bundlePenalty = (l.slashed && l.trigger == Trigger.BundleProven) ? 51 : 0;
+        total = l.fairness;
+    }
+
     /// Fairness receipt card data, one call for UI / screenshot.
     function receipt(uint256 id) external view returns (uint256 bond, uint16 devAllocBps,
-        uint16 maxWalletBps, uint64 vestUntil, uint64 lpLockUntil, uint8 fairness, bool slashed) {
+        uint16 maxWalletBps, uint64 vestUntil, uint64 lpLockUntil, uint8 fairness, bool slashed, bool atRisk) {
         Launch storage l = launches[id];
-        return (l.bond, l.devAllocBps, l.maxWalletBps, l.vestUntil, l.lpLockUntil, l.fairness, l.slashed);
+        return (l.bond, l.devAllocBps, l.maxWalletBps, l.vestUntil, l.lpLockUntil, l.fairness, l.slashed, l.atRisk);
     }
 }
