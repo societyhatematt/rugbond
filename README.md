@@ -4,7 +4,7 @@
 
 **Anon devs post bail. Rug and it is slashed.**
 
-Live demo: https://userugbond.vercel.app
+Live: https://userugbond.vercel.app · App: https://userugbond.vercel.app/app
 
 Built for the Flap track, Privacy-Powered Token Launches ($5,000), in the BNB Privacy Hackathon. Deadline 16 January 2027, 00:59 WAT.
 
@@ -48,7 +48,7 @@ Bundle proven:
 
 ## Try it as a judge
 
-1. Open https://userugbond.vercel.app. No wallet needed.
+1. Open https://userugbond.vercel.app, then **Open app** (https://userugbond.vercel.app/app). No wallet needed.
 2. Read the fairness receipt: 5 BNB bond, dev 3 percent locked 30
    days, max wallet 1 percent, LP locked, fairness 92.
 3. Click **1. File bundle evidence**. Ticket stamps AT RISK,
@@ -139,7 +139,8 @@ Testnet and preview come first and the demo says so.
 - `contracts/BondEscrow.sol` bond escrow, fairness, slash, claims
 - `contracts/MockToken.sol` test token
 - `test/BondEscrow.t.sol` Foundry tests
-- `site/index.html` landing plus live demo simulation
+- `site/index.html` landing: hero, ticket, how, proof, limits, Open app CTA
+- `site/app.html` app page (`/app`): create bond, tickets, hunter, claim, demo sequence
 - `site/favicon.svg` rubber stamp RB logo
 - `assets/rugbond-logo.svg` logo
 - `assets/rugbond-banner.svg` README banner
