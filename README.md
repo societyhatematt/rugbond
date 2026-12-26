@@ -15,7 +15,7 @@ Built for the Flap track, Privacy-Powered Token Launches ($5,000), in the BNB Pr
 ![RugBond logo](assets/rugbond-logo.svg)
 
 Nobody trusts an anon launch. RugBond makes trust a number. The dev
-posts a bond in escrow, allocation sealed but provably capped and
+posts a bond in escrow, allocation percent printed, terms commitment-sealed, capped and
 vested, LP locked, max wallet enforced. One fairness receipt card CT
 can screenshot. Objective rug triggers slash the bond to holders, and
 BundleHunters who prove a bundle get a pull-payment bounty to their stored submitter wallet.
@@ -31,8 +31,8 @@ reduced motion is respected.
 
 BondEscrow is deployed on BSC testnet (chain 97) at
 [`0x0F7aBa1A7b440c70E343050bC87026B05cf95f87`](https://testnet.bscscan.com/address/0x0F7aBa1A7b440c70E343050bC87026B05cf95f87) with a full slash and clean-release
-loop linked in Proof below. It is not audited and holds no real funds. Dev and hunter identity stays sealed and allocation stays
-sealed until reveal. Bond, triggers and payouts stay public. RugBond
+loop linked in Proof below. It is not audited and holds no real funds. Dev and hunter identity stays sealed. Allocation percent is printed;
+its salted terms are bound by the commitment hash. Bond, triggers and payouts stay public. RugBond
 does not claim anonymity.
 
 ## The card
@@ -73,7 +73,7 @@ loop is linked in Proof below.
 
 | Step | Mechanism |
 | --- | --- |
-| Post bond | Dev escrows BNB in `BondEscrow`. Demo dev allocation is 3 percent, under the 5 percent cap, sealed hash commitment, vested 30 days. Ticket shows token name, ticker and Flap link. |
+| Post bond | Dev escrows BNB in `BondEscrow`. Demo dev allocation is 3 percent printed on the ticket, under the 5 percent cap, salted terms bound by a sealed hash commitment, vested 30 days. Ticket shows token name, ticker and commitment hash. |
 | Fairness receipt | `receipt(id)` returns bond, dev percent, max wallet, locks and fairness score in one call. |
 | BundleHunter | Anyone files evidence (hash public, content sealed). Ticket stamps AT RISK, fairness stays 92, 24h appeal window. Verifier confirms objective cluster, fairness drops to 41. Evidence hash public on filing, content sealed until slash. |
 | Slash | Verifier confirms an objective trigger only: LP pulled, dev dump past cap, bundle proven. Hunter gets 10 percent, holders claim the rest pro rata. |
@@ -160,12 +160,16 @@ launch itself used 30 day vest and LP lock, dev 3 percent, max wallet
 | Create clean launch 1, 0.01 tBNB | [0x5400142343880505...](https://testnet.bscscan.com/tx/0x54001423438805052cdac74072b0c710c1ca9e91ef169be1fb5a0058b36f07c9) |
 | Clean release to dev | [0x8915fb43e08fefd3...](https://testnet.bscscan.com/tx/0x8915fb43e08fefd3488091ce3fc2f72916e4191c1de31d5a1f8f2e91d2f9398d) |
 
+Count reconciled: **13 transactions total = 2 deploys + 11 loop actions**. A 12-tx count excludes the MockToken deploy. Source is exact-match verified on [Sourcify](https://repo.sourcify.dev/contracts/full_match/97/0x0F7aBa1A7b440c70E343050bC87026B05cf95f87); read methods via [BscScan](https://testnet.bscscan.com/address/0x0F7aBa1A7b440c70E343050bC87026B05cf95f87#readContract). RPC reads checked: `verifier()` returns the attester below, `appealWindow()` 180, `minLockDays()` 0, `launchCount()` 2, `receipt(0)` fairness 41 and slashed.
+
+Disclosure: one team key was deployer, dev, attester, verifier and slasher in this testnet loop. Hunter and holder were separate wallets. This proves the mechanism, not independent verification. Verifier Set v0 is team-operated; roadmap is 2-of-3 separately held keys. The browser app is simulated and separate from this real testnet loop.
+
 Evidence hash, public since filing: `0x39830a3c67a443faef9d961bf47bdb4cfccaeaa69bc92951f14058e695307dc5`
 
 ### Foundry, 22 of 22
 
-CI: [forge workflow](https://github.com/societyhatematt/rugbond/actions/workflows/forge.yml)
-runs `forge test` on every push. Run locally: `forge test`
+CI: [![forge](https://github.com/societyhatematt/rugbond/actions/workflows/forge.yml/badge.svg)](https://github.com/societyhatematt/rugbond/actions/workflows/forge.yml)
+runs `forge test` plus the app-flow regression test on every push. Run locally: `forge test`
 (22 of 22 pass, Foundry, solc 0.8.24).
 
 | Test | Result |
@@ -198,7 +202,7 @@ runs `forge test` on every push. Run locally: `forge test`
 ```mermaid
 flowchart LR
   Flap[Flap Pool Launch Portal] --> Launch[Token launch plus LP lock]
-  Dev[Anon dev] -->|posts bond, sealed allocation| Escrow[RugBond BondEscrow]
+  Dev[Anon dev] -->|posts bond, allocation commitment| Escrow[RugBond BondEscrow]
   Escrow --> Receipt[Fairness receipt card]
   Hunter[BundleHunter] -->|evidence (hash public, content sealed)| Verifier[Verifier]
   Verifier -->|objective trigger| Slash[Slash bond]
@@ -226,7 +230,7 @@ Testnet and preview come first and the demo says so.
   24h after evidence filing in production, dispute resolution 72h,
   slash pauses while a dispute is open.
 - Privacy is exact: no identity beyond a wallet for dev or hunter,
-  allocation sealed until reveal, evidence hash public on filing with
+  allocation percent printed with salted terms commitment-sealed, evidence hash public on filing with
   content sealed. Bond, triggers and payouts are public.
 - Sybil defence is imperfect. Max wallet plus bundle evidence is
   defence in depth, not a guarantee.

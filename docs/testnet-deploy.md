@@ -11,7 +11,11 @@ in secure local env only.
   Constructor caps both at production values (24h, 7 days).
   Production deploy must use 86400 and 7.
 
-Full loop transactions are in the README proof table: deploy, create,
+Source exact-match verified on Sourcify: https://repo.sourcify.dev/contracts/full_match/97/0x0F7aBa1A7b440c70E343050bC87026B05cf95f87
+RPC reads: verifier() matches the attester above, appealWindow() 180, minLockDays() 0, launchCount() 2.
+Disclosure: one team key was deployer, dev, attester, verifier and slasher; hunter and holder separate. Browser app is simulated, separate from this loop.
+
+Full loop is 13 transactions (2 deploys + 11 actions; 12 excludes MockToken deploy) in the README proof table: deploy, create,
 attest, evidence, dispute, resolve, slash, hunter withdraw, claim
 root, holder claim, clean create, clean release.
 

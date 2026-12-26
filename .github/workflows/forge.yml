@@ -9,3 +9,5 @@ jobs:
         uses: foundry-rs/foundry-toolchain@v1
       - name: forge test
         run: forge test -vv
+      - name: app flow regression
+        run: node test/app-flow.test.mjs
