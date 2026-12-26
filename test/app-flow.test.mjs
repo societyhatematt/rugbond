@@ -24,7 +24,7 @@ eval(script);
 
 // Fresh claim defaults to the pre-slashed GONE ticket.
 assert.equal(get('cTicket').value,'RB-0003');
-assert.match(get('cTicket').options.find(o=>o.value==='RB-0003').textContent,/\$GONE · holder pool 4\.5 BNB/);
+assert.equal(get('cTicket').options.find(o=>o.value==='RB-0003').textContent,'$GONE · pool 4.5 BNB');
 
 // File, then confirm twice: second confirm must be idempotent.
 get('hTicket').value='RB-0001';
@@ -32,6 +32,7 @@ get('hunterBtn').onclick();
 assert.equal(get('rScore').textContent,'92');
 get('confirmBtn').onclick();
 assert.equal(get('rScore').textContent,'41');
+assert.equal(get('confirmBtn').disabled,false,'confirm disabled after proven, second click would be silent');
 get('confirmBtn').onclick();
 assert.equal(get('rScore').textContent,'41','double confirm subtracted twice');
 assert.match(get('verifierOk').textContent,/idempotent/);
@@ -39,7 +40,7 @@ assert.match(get('verifierOk').textContent,/idempotent/);
 // Slash auto-selects the newly slashed ticket in Claim, not stale GONE.
 get('slashBtn').onclick();
 assert.equal(get('cTicket').value,'RB-0001','claim dropdown did not auto-select slashed ticket');
-assert.match(get('cTicket').options.find(o=>o.value==='RB-0001').textContent,/\$EXMPL · holder pool 4\.5 BNB · bond 5 BNB/);
+assert.equal(get('cTicket').options.find(o=>o.value==='RB-0001').textContent,'$EXMPL · pool 4.5 BNB');
 assert.match(get('claimNote').textContent,/auto-selected.*calculates to 0\.45 BNB/);
 get('calcBtn').onclick();
 assert.match(get('claimNote').textContent,/Your claim: 0\.45 BNB from RB-0001/);

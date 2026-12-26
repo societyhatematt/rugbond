@@ -11,7 +11,8 @@ in secure local env only.
   Constructor caps both at production values (24h, 7 days).
   Production deploy must use 86400 and 7.
 
-Source exact-match verified on Sourcify: https://repo.sourcify.dev/contracts/full_match/97/0x0F7aBa1A7b440c70E343050bC87026B05cf95f87
+Source Match verified on Sourcify (creation and runtime match, not exact_match): https://sourcify.dev/server/v2/contract/97/0x0F7aBa1A7b440c70E343050bC87026B05cf95f87
+BscScan and BSCTrace source verification need an explorer API key we do not have; no explorer source claim. Explorer links are address and transaction proof only.
 RPC reads: verifier() matches the attester above, appealWindow() 180, minLockDays() 0, launchCount() 2.
 Disclosure: one team key was deployer, dev, attester, verifier and slasher; hunter and holder separate. Browser app is simulated, separate from this loop.
 

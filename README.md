@@ -160,7 +160,7 @@ launch itself used 30 day vest and LP lock, dev 3 percent, max wallet
 | Create clean launch 1, 0.01 tBNB | [0x5400142343880505...](https://testnet.bscscan.com/tx/0x54001423438805052cdac74072b0c710c1ca9e91ef169be1fb5a0058b36f07c9) |
 | Clean release to dev | [0x8915fb43e08fefd3...](https://testnet.bscscan.com/tx/0x8915fb43e08fefd3488091ce3fc2f72916e4191c1de31d5a1f8f2e91d2f9398d) |
 
-Count reconciled: **13 transactions total = 2 deploys + 11 loop actions**. A 12-tx count excludes the MockToken deploy. Source is exact-match verified on [Sourcify](https://repo.sourcify.dev/contracts/full_match/97/0x0F7aBa1A7b440c70E343050bC87026B05cf95f87); read methods via [BscScan](https://testnet.bscscan.com/address/0x0F7aBa1A7b440c70E343050bC87026B05cf95f87#readContract). RPC reads checked: `verifier()` returns the attester below, `appealWindow()` 180, `minLockDays()` 0, `launchCount()` 2, `receipt(0)` fairness 41 and slashed.
+Count reconciled: **13 transactions total = 2 deploys + 11 loop actions**. A 12-tx count excludes the MockToken deploy. Source is Match verified on [Sourcify](https://sourcify.dev/server/v2/contract/97/0x0F7aBa1A7b440c70E343050bC87026B05cf95f87) (creation and runtime `match`, not `exact_match`: bytecode matches, metadata hash differs). BscScan and BSCTrace source verification both need an explorer API key we do not have, so there is no explorer source claim; BscScan links here are address and transaction proof only. RPC reads checked: `verifier()` returns the attester below, `appealWindow()` 180, `minLockDays()` 0, `launchCount()` 2, `receipt(0)` fairness 41 and slashed.
 
 Disclosure: one team key was deployer, dev, attester, verifier and slasher in this testnet loop. Hunter and holder were separate wallets. This proves the mechanism, not independent verification. Verifier Set v0 is team-operated; roadmap is 2-of-3 separately held keys. The browser app is simulated and separate from this real testnet loop.
 
@@ -200,15 +200,15 @@ runs `forge test` plus the app-flow regression test on every push. Run locally: 
 ## Architecture
 
 ```mermaid
-flowchart LR
-  Flap[Flap Pool Launch Portal] --> Launch[Token launch plus LP lock]
-  Dev[Anon dev] -->|posts bond, allocation commitment| Escrow[RugBond BondEscrow]
-  Escrow --> Receipt[Fairness receipt card]
-  Hunter[BundleHunter] -->|evidence (hash public, content sealed)| Verifier[Verifier]
-  Verifier -->|objective trigger| Slash[Slash bond]
-  Slash -->|10 percent| Hunter
-  Slash -->|90 percent pro rata| Holders[Holders]
-  Escrow -->|no rug, locks expired| Dev
+flowchart TD
+  Flap["Flap Pool Launch Portal"] --> Launch["Token launch + LP lock"]
+  Dev["Anon dev"] -->|"posts bond + commitment"| Escrow["RugBond BondEscrow"]
+  Escrow --> Receipt["Fairness receipt card"]
+  Hunter["BundleHunter"] -->|"evidence, hash public"| Verifier["Verifier"]
+  Verifier -->|"objective trigger"| Slash["Slash bond"]
+  Slash -->|"10 percent"| Hunter
+  Slash -->|"90 percent pro rata"| Holders["Holders"]
+  Escrow -->|"no rug, locks expired"| Dev
 ```
 
 Flap integration notes: `docs/flap-integration.md`. Portal

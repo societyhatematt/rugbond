@@ -39,8 +39,12 @@ h2{font-family:'Archivo Black','Space Grotesk',sans-serif;font-size:clamp(22px,3
 .mini-ticket .meta{display:block;font-size:13px;margin-top:6px;overflow-wrap:anywhere}
 .badge{display:inline-block;border:3px double var(--green);color:var(--green);padding:3px 9px;transform:rotate(-3deg);font-weight:700;letter-spacing:.14em;font-size:11px;text-transform:uppercase}
 .badge.bad{border-color:var(--red);color:var(--red)}
-.app-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
-.card{background:var(--card);border:2px solid var(--ink);padding:22px;box-shadow:6px 6px 0 var(--manila);min-width:0}
+.app-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr);gap:20px;align-items:start}
+#cTicket,#hTicket{font-size:13.5px;text-overflow:ellipsis}
+.card{background:var(--card);border:2px solid var(--ink);padding:22px;box-shadow:6px 6px 0 var(--manila);min-width:0;overflow-wrap:anywhere;word-break:break-word}
+a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--green);text-decoration-thickness:2px;text-underline-offset:3px;overflow-wrap:anywhere}
+a:hover{color:var(--green)}
+.brand,.btn{text-decoration:none}
 .card .no{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--green);font-weight:700}
 .card h3{font-family:'Archivo Black','Space Grotesk',sans-serif;text-transform:uppercase;margin:8px 0;font-size:20px}
 label{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin:14px 0 4px}
@@ -73,7 +77,7 @@ footer a{color:var(--ink)}
 <a class="brand" href="/" aria-label="RugBond home"><img class="stamp-logo" src="/favicon.svg" alt="RugBond rubber stamp RB logo" width="52" height="52"><span><b>RUGBOND</b><small>Bail office for anon launches</small></span></a>
 <p class="kicker">RugBond app · Testnet prototype, simulated</p>
 <h1>Tickets</h1>
-<p class="note">No wallet needed, no real funds. Create, file, dispute, verify, slash and claim are connected in this simulated demo state, separate from the real BSC testnet loop linked below. Demo compresses the 24h appeal and 72h dispute-resolution windows into clicks; the contract enforces real time (testnet demo instance: 180s appeal and 0-day min lock, disclosed onchain; production 24h and 7 days).</p><p class="note"><b>Testnet disclosure:</b> one team key was deployer, dev, attester, verifier and slasher in the proof loop. Hunter and holder were separate wallets. That proves the mechanism, not independent verification. Roadmap: 2-of-3 verifier keys held separately.</p><p class="note" id="proofNote">Onchain proof: BondEscrow <a href="https://testnet.bscscan.com/address/0x0F7aBa1A7b440c70E343050bC87026B05cf95f87">0x0F7aBa1A7b440c70E343050bC87026B05cf95f87</a> · slash <a href="https://testnet.bscscan.com/tx/0x677e194aef995813091e2b137c1dd9fa63e91be8c4db6f5da2447185f430366f">tx</a> · holder claim <a href="https://testnet.bscscan.com/tx/0x39d6f0fc998690065445b45038d7b007eae52c8161f140e8960df83d31a16854">tx</a> · clean release <a href="https://testnet.bscscan.com/tx/0x8915fb43e08fefd3488091ce3fc2f72916e4191c1de31d5a1f8f2e91d2f9398d">tx</a> · verifier 0x59AB82282cc8F6af4CB9dD597a04c33Aa718Dcff</p>
+<p class="note">No wallet needed, no real funds. Create, file, dispute, verify, slash and claim are connected in this simulated demo state, separate from the real BSC testnet loop linked below. Demo compresses the 24h appeal and 72h dispute-resolution windows into clicks; the contract enforces real time (testnet demo instance: 180s appeal and 0-day min lock, disclosed onchain; production 24h and 7 days).</p><p class="note"><b>Testnet disclosure:</b> one team key was deployer, dev, attester, verifier and slasher in the proof loop. Hunter and holder were separate wallets. That proves the mechanism, not independent verification. Roadmap: 2-of-3 verifier keys held separately.</p><p class="note" id="proofNote">Onchain proof: BondEscrow <a href="https://testnet.bscscan.com/address/0x0F7aBa1A7b440c70E343050bC87026B05cf95f87" title="0x0F7aBa1A7b440c70E343050bC87026B05cf95f87">0x0F7a…f87</a> · slash <a href="https://testnet.bscscan.com/tx/0x677e194aef995813091e2b137c1dd9fa63e91be8c4db6f5da2447185f430366f">tx</a> · holder claim <a href="https://testnet.bscscan.com/tx/0x39d6f0fc998690065445b45038d7b007eae52c8161f140e8960df83d31a16854">tx</a> · clean release <a href="https://testnet.bscscan.com/tx/0x8915fb43e08fefd3488091ce3fc2f72916e4191c1de31d5a1f8f2e91d2f9398d">tx</a> · verifier <a href="https://testnet.bscscan.com/address/0x59AB82282cc8F6af4CB9dD597a04c33Aa718Dcff" title="0x59AB82282cc8F6af4CB9dD597a04c33Aa718Dcff">0x59AB…Dcff</a></p>
 <div class="tickets" id="ticketList" aria-label="Bond tickets"></div>
 
 <h2>Post · Hunt · Claim</h2><hr class="rule">
@@ -164,12 +168,12 @@ function render(){
   list.append(b);
  });
  const hunt=$('hTicket');const prevHunt=hunt.value;hunt.replaceChildren();
- tickets.filter(t=>t.status==='Bonded').forEach(t=>{const o=document.createElement('option');o.value=t.id;o.textContent=t.id+' $'+t.ticker+' · bond '+fmt(t.bond)+' BNB · fairness '+t.fairness;hunt.append(o)});
+ tickets.filter(t=>t.status==='Bonded').forEach(t=>{const o=document.createElement('option');o.value=t.id;o.textContent='$'+t.ticker+' · bond '+fmt(t.bond)+' BNB';o.title=t.id+' $'+t.ticker+' bond '+fmt(t.bond)+' BNB, fairness '+t.fairness;hunt.append(o)});
  if(!hunt.options.length){const o=document.createElement('option');o.value='';o.textContent='No bonded ticket to hunt';hunt.append(o)}
  if([...hunt.options].some(o=>o.value===prevHunt))hunt.value=prevHunt;
  else if([...hunt.options].some(o=>o.value===selectedId))hunt.value=selectedId;
  const claim=$('cTicket');const prev=claim.value;claim.replaceChildren();
- tickets.filter(t=>t.status==='Slashed').forEach(t=>{const o=document.createElement('option');o.value=t.id;o.textContent=t.id+' $'+t.ticker+' · holder pool '+fmt(t.pool)+' BNB · bond '+fmt(t.bond)+' BNB';claim.append(o)});
+ tickets.filter(t=>t.status==='Slashed').forEach(t=>{const o=document.createElement('option');o.value=t.id;o.textContent='$'+t.ticker+' · pool '+fmt(t.pool)+' BNB';o.title=t.id+' $'+t.ticker+' holder pool '+fmt(t.pool)+' BNB, bond '+fmt(t.bond)+' BNB';claim.append(o)});
  if([...claim.options].some(o=>o.value===claimSelectId))claim.value=claimSelectId;else if([...claim.options].some(o=>o.value===prev))claim.value=prev;else if([...claim.options].some(o=>o.value===selectedId))claim.value=selectedId;claimSelectId=claim.value;
  const t=sel();if(!t)return;
  $('rNo').textContent='Bail ticket · No. '+t.id+' · '+t.name+' $'+t.ticker;
@@ -184,7 +188,7 @@ function render(){
  $('rVerdict').textContent=t.status==='Slashed'?'Bond slashed. Holders claim the pool.':t.status==='Proven'?'Bundle proven. Fairness dropped, ready to slash.':t.status==='At risk'?(t.disputed?'Disputed. Slash paused until verifier resolves within 72h.':'Filed is not proven. Fairness holds, 24h appeal open.'):'Clean launch. Bond returns if dev behaves.';
  $('rPayout').hidden=t.status!=='Slashed';
  if(t.status==='Slashed'){$('rHunter').textContent=fmt(t.bond*0.1)+' BNB';$('rPool').textContent=fmt(t.pool)+' BNB';$('rHash').textContent=t.hash||'hash public since filing'}
- $('confirmBtn').disabled=!(t.status==='At risk'&&!t.proven&&!t.disputed);
+ $('confirmBtn').disabled=!((t.status==='At risk'&&!t.disputed)||t.proven);
  $('resolveBtn').disabled=!(t.status==='At risk'&&t.disputed);
  $('dismissBtn').disabled=!(t.status==='At risk'||t.status==='Proven');
  $('disputeBtn').disabled=!(t.status==='At risk'&&!t.disputed);
