@@ -4,157 +4,158 @@
 <meta name="description" content="RugBond: bonded anon launches on Flap. Fairness receipt, sealed bundle evidence, bond slashed to holders.">
 <meta property="og:type" content="website"><meta property="og:title" content="RugBond · Anon devs post bail. Rug and it is slashed.">
 <meta property="og:description" content="Bonded anon launches on Flap. Fairness receipt, bundle evidence, bond slashed to holders.">
-<meta property="og:url" content="https://userugbond.vercel.app/"><meta property="og:image" content="https://userugbond.vercel.app/favicon.svg">
-<meta name="twitter:card" content="summary"><meta name="twitter:title" content="RugBond · Anon devs post bail. Rug and it is slashed.">
+<meta property="og:url" content="https://userugbond.vercel.app/"><meta property="og:image" content="https://userugbond.vercel.app/og.png">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://userugbond.vercel.app/og.png"><meta name="twitter:title" content="RugBond · Anon devs post bail. Rug and it is slashed.">
 <meta name="twitter:description" content="Anon devs post bail. Rug and it is slashed.">
 <link rel="icon" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--paper:#F4EDDA;--paper2:#EFE3C8;--ink:#16130E;--red:#B3261E;--manila:#DCBD82;--faded:#6B6250}
+:root{--paper:#F4EDDA;--paper2:#EFE3C8;--card:#FBF6E7;--ink:#16130E;--red:#B3261E;--green:#1E7A3C;--manila:#DCBD82;--faded:#6B6250}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 'Space Mono','Space Mono',ui-monospace,monospace;background-image:repeating-linear-gradient(0deg,transparent,transparent 27px,rgba(22,19,14,.045) 28px)}
-.ticker{background:var(--ink);color:var(--paper);overflow:hidden;white-space:nowrap}
-.ticker div{display:inline-block;padding:7px 0;font-family:'Space Mono',ui-monospace,monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;animation:tick 26s linear infinite}
-@keyframes tick{to{transform:translateX(-50%)}}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 'Space Mono',ui-monospace,monospace;background-image:repeating-linear-gradient(0deg,transparent,transparent 27px,rgba(22,19,14,.045) 28px);overflow-x:hidden}
 header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 5vw;border-bottom:2px solid var(--ink)}
-.brand{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--ink)}
-.stamp-logo{width:56px;height:56px;flex:none;display:block;transform:rotate(-4deg)}
-.brand b{font-family:'Archivo Black','Space Grotesk',sans-serif;font-size:26px}.brand small{display:block;font-family:'Space Mono',ui-monospace,monospace;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--faded)}
-nav a{color:var(--ink);font-family:'Space Mono',ui-monospace,monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin-left:20px;text-decoration:none;border-bottom:2px solid var(--manila)}
-nav a:hover{border-color:var(--red)}
+.brand{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--ink);min-width:0}
+.stamp-logo{width:52px;height:52px;flex:none;display:block;transform:rotate(-4deg)}
+.brand b{font-family:'Archivo Black','Space Grotesk',sans-serif;font-size:26px}.brand small{display:block;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--faded)}
+nav{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:flex-end}
+nav a{color:var(--ink);font-size:12px;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;border-bottom:2px solid var(--manila)}
+nav a:hover{border-color:var(--green)}nav a.app-link{font-weight:700;border-color:var(--green);color:var(--green)}
 main{max-width:1120px;margin:0 auto;padding:0 5vw 70px}
-.hero{padding:54px 0 10px;display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:start}
-.kicker{font-family:'Space Mono',ui-monospace,monospace;font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--red)}
-h1{font-family:'Archivo Black','Space Grotesk',sans-serif;font-size:clamp(44px,7vw,84px);line-height:.94;margin:14px 0 18px;text-transform:uppercase}
-h1 .slash{color:var(--red)}h1 .bond{color:var(--ink);text-decoration:underline;text-decoration-color:var(--manila);text-decoration-thickness:10px;text-underline-offset:4px}
-.lede{font-size:20px;max-width:34em}
-.btn{display:inline-block;background:var(--ink);color:var(--paper);border:2px solid var(--ink);padding:13px 20px;font-family:'Space Mono',ui-monospace,monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;cursor:pointer;box-shadow:5px 5px 0 var(--manila);transition:transform .15s,box-shadow .15s}
+.hero{padding:48px 0 8px;display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:44px;align-items:start}
+.kicker{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--green);font-weight:700}
+h1{font-family:'Archivo Black','Space Grotesk',sans-serif;font-size:clamp(42px,7vw,80px);line-height:.94;margin:14px 0 18px;text-transform:uppercase;overflow-wrap:break-word}
+h1 .slash{color:var(--red)}h1 .bond{color:var(--green)}
+.lede{font-size:19px;max-width:34em}
+.btn{display:inline-block;background:var(--ink);color:var(--paper);border:2px solid var(--ink);padding:13px 20px;font:inherit;font-size:13px;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;cursor:pointer;box-shadow:5px 5px 0 var(--manila);transition:transform .15s,box-shadow .15s}
 .btn:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--manila)}
 .btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--manila)}
+.btn.green{background:var(--green);border-color:var(--green)}
 .btn.red{background:var(--red);border-color:var(--red);box-shadow:5px 5px 0 var(--ink)}
 .btn.ghost{background:transparent;color:var(--ink)}.btn[disabled]{opacity:.4;cursor:not-allowed}
-.ticket{background:#FBF6E7;border:2px solid var(--ink);box-shadow:10px 12px 0 rgba(22,19,14,.16);position:relative;animation:printIn .9s cubic-bezier(.2,.9,.25,1) both;transform-origin:top center}
+.ticket{background:var(--card);border:2px solid var(--ink);box-shadow:10px 12px 0 rgba(22,19,14,.16);position:relative;animation:printIn .9s cubic-bezier(.2,.9,.25,1) both;transform-origin:top center;min-width:0}
 @keyframes printIn{from{transform:translateY(-26px) rotate(-1.2deg);opacity:0;clip-path:inset(0 0 92% 0)}to{transform:none;opacity:1;clip-path:inset(0 0 0 0)}}
 .ticket:before,.ticket:after{content:"";position:absolute;left:0;right:0;height:10px;background:radial-gradient(circle at 8px 5px,var(--paper) 4px,transparent 4.5px);background-size:18px 10px}
 .ticket:before{top:-6px}.ticket:after{bottom:-6px;transform:rotate(180deg)}
-.t-head{padding:20px 24px 12px;border-bottom:2px dashed var(--ink);display:flex;justify-content:space-between;gap:12px}
-.no{font-family:'Space Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--faded)}
+.t-head{padding:20px 24px 12px;border-bottom:2px dashed var(--ink);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.no{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--faded)}
 .t-title{font-family:'Archivo Black','Space Grotesk',sans-serif;font-size:30px;text-transform:uppercase;line-height:1}
-.badge{display:inline-block;border:3px double var(--ink);color:var(--ink);padding:4px 10px;transform:rotate(-4deg);font-family:'Space Mono',ui-monospace,monospace;font-weight:700;letter-spacing:.16em;font-size:13px;text-transform:uppercase;height:fit-content}
+.badge{display:inline-block;border:3px double var(--green);color:var(--green);padding:4px 10px;transform:rotate(-4deg);font-weight:700;letter-spacing:.16em;font-size:13px;text-transform:uppercase;height:fit-content}
 .badge.bad{border-color:var(--red);color:var(--red)}
-.rows{padding:16px 24px;font-family:'Space Mono',ui-monospace,monospace;font-size:15px}
-.row{display:flex;align-items:baseline;gap:8px;padding:7px 0}.row .dots{flex:1;border-bottom:3px dotted rgba(22,19,14,.45);transform:translateY(-4px)}
-.row .ok{color:var(--ink);font-weight:700}
+.rows{padding:16px 24px;font-size:15px}
+.row{display:flex;align-items:baseline;gap:8px;padding:7px 0;flex-wrap:wrap}.row .dots{flex:1;min-width:16px;border-bottom:3px dotted rgba(22,19,14,.45);transform:translateY(-4px)}
+.ok{color:var(--green);font-weight:700}.danger{color:var(--red);font-weight:700}
 .perf{border-top:2px dashed var(--ink);margin:0 24px;position:relative}
 .perf:before,.perf:after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--paper);border:2px solid var(--ink)}
 .perf:before{left:-36px}.perf:after{right:-36px}
-.total{padding:16px 24px 22px;display:flex;justify-content:space-between;align-items:end}
-.total small{font-family:'Space Mono',ui-monospace,monospace;letter-spacing:.2em;text-transform:uppercase;font-size:11px;color:var(--faded)}
-.score{font-family:'Archivo Black','Space Grotesk',sans-serif;font-size:74px;line-height:.9;color:var(--ink)}
+.total{padding:16px 24px 22px;display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.total small{letter-spacing:.2em;text-transform:uppercase;font-size:11px;color:var(--faded)}
+.score{font-family:'Archivo Black','Space Grotesk',sans-serif;font-size:74px;line-height:.9;color:var(--green)}
 .score.flip{animation:flip .55s ease both}@keyframes flip{45%{transform:rotateX(88deg) translateY(4px)}}
 .score.bad{color:var(--red)}
-.barcode{height:42px;margin:0 24px 20px;background:repeating-linear-gradient(90deg,var(--ink) 0 3px,transparent 3px 6px,var(--ink) 6px 7px,transparent 7px 12px,var(--ink) 12px 16px,transparent 16px 19px)}
 .slashed{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;opacity:0}
-.slashed span{border:6px double var(--red);color:var(--red);font-family:'Archivo Black','Space Grotesk',sans-serif;font-size:clamp(44px,7vw,76px);padding:6px 26px;transform:rotate(-13deg) scale(2.4);background:rgba(244,237,218,.55)}
+.slashed span{border:6px double var(--red);color:var(--red);font-family:'Archivo Black','Space Grotesk',sans-serif;font-size:clamp(40px,7vw,72px);padding:6px 22px;transform:rotate(-13deg) scale(2.4);background:rgba(244,237,218,.55)}
 .ticket.slash .slashed{opacity:1}.ticket.slash .slashed span{animation:slam .38s cubic-bezier(.15,1.6,.3,1) both}
 @keyframes slam{from{transform:rotate(-13deg) scale(2.4);opacity:0}to{transform:rotate(-13deg) scale(1);opacity:1}}
 .ticket.tear{animation:tear .7s ease both}@keyframes tear{30%{transform:rotate(-1.4deg) translateY(3px)}100%{transform:rotate(-2.2deg) translateY(10px)}}
-.payout{max-height:0;overflow:hidden;transition:max-height .8s ease}.payout.open{max-height:340px}.payout .rows{border-top:2px dashed var(--ink)}
+.payout{max-height:0;overflow:hidden;transition:max-height .8s ease}.payout.open{max-height:360px}.payout .rows{border-top:2px dashed var(--ink)}
+.stub{margin:0 24px 20px;border:2px dashed var(--ink);opacity:0;transform:translateY(-14px);transition:all .7s cubic-bezier(.2,1.4,.3,1)}
+.stub.drop{opacity:1;transform:translateY(10px) rotate(-1.5deg);box-shadow:6px 8px 0 rgba(22,19,14,.18)}
 .controls{display:flex;flex-wrap:wrap;gap:14px;margin:24px 0 8px}
-.note{font-family:'Space Mono',ui-monospace,monospace;font-size:12.5px;color:var(--faded)}
-section{padding:44px 0 0}h2{font-family:'Archivo Black','Space Grotesk',sans-serif;font-size:clamp(28px,4vw,44px);text-transform:uppercase;margin:0 0 8px}
-.rule{border:0;border-top:3px double var(--ink);margin:0 0 22px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
-.card{background:#FBF6E7;border:2px solid var(--ink);padding:22px;box-shadow:6px 6px 0 var(--manila);transition:transform .15s,box-shadow .15s}
-.card:hover{transform:translate(-3px,-3px) rotate(-.4deg);box-shadow:10px 10px 0 var(--manila)}
-.card .no{color:var(--ink)}.card h3{font-family:'Archivo Black','Space Grotesk',sans-serif;text-transform:uppercase;margin:8px 0}
-table{width:100%;border-collapse:collapse;background:#FBF6E7;border:2px solid var(--ink);font-family:'Space Mono',ui-monospace,monospace;font-size:14px}
-th,td{border-bottom:1px dashed rgba(22,19,14,.4);padding:11px 14px;text-align:left}
-th{text-transform:uppercase;letter-spacing:.12em;font-size:12px;background:var(--paper2)}
-.limits{background:var(--manila);border:2px solid var(--ink);padding:24px;box-shadow:8px 8px 0 var(--ink)}
-footer{border-top:3px double var(--ink);padding:26px 5vw;font-family:'Space Mono',ui-monospace,monospace;font-size:12.5px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}.reveal.in{opacity:1;transform:none}
-.formula{padding:0 24px 14px;font-size:13px}.formula .row{padding:4px 0}
-.stub{margin:0 24px 20px;border:2px dashed var(--ink);padding:6px 0;opacity:0;transform:translateY(-14px) rotate(0);transition:all .7s cubic-bezier(.2,1.4,.3,1)}
-.stub.drop{opacity:1;transform:translateY(14px) rotate(-2deg);box-shadow:6px 8px 0 rgba(22,19,14,.18)}
-.app-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
-label{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin:12px 0 4px}
-input,select{width:100%;padding:10px;border:2px solid var(--ink);background:#FBF6E7;font:inherit}
-.mini-ticket{border:2px dashed var(--ink);padding:12px 14px;margin:10px 0;background:#FBF6E7}
-.mini-ticket .badge{font-size:11px}.state-atrisk,.state-slashed{color:var(--red)!important;border-color:var(--red)!important}
+.note{font-size:12.5px;color:var(--faded)}
 .hash{word-break:break-all;font-size:12px}
-@media(max-width:860px){.hero{grid-template-columns:1fr}header{flex-wrap:wrap}nav{display:flex;flex-wrap:wrap;gap:8px 14px;width:100%}nav a{margin-left:0}.score{font-size:58px}}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:2px solid var(--ink);background:var(--card);margin-top:40px;box-shadow:6px 6px 0 var(--manila)}
+.stat{padding:18px;border-right:2px dashed rgba(22,19,14,.4)}.stat:last-child{border-right:0}
+.stat b{font-family:'Archivo Black','Space Grotesk',sans-serif;font-size:30px;display:block;line-height:1}
+.stat span{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--faded)}
+section{padding:48px 0 0}h2{font-family:'Archivo Black','Space Grotesk',sans-serif;font-size:clamp(28px,4vw,44px);text-transform:uppercase;margin:0 0 8px}
+.rule{border:0;border-top:3px double var(--ink);margin:0 0 22px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.cards.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{background:var(--card);border:2px solid var(--ink);padding:22px;box-shadow:6px 6px 0 var(--manila);min-width:0}
+.card h3{font-family:'Archivo Black','Space Grotesk',sans-serif;text-transform:uppercase;margin:8px 0;font-size:18px}
+.card .no{color:var(--green);font-weight:700}
+.formula{border:2px solid var(--ink);background:var(--card);padding:8px 24px 16px;box-shadow:6px 6px 0 var(--manila)}
+.cta{margin-top:52px;border:2px solid var(--ink);background:var(--ink);color:var(--paper);padding:34px;box-shadow:8px 8px 0 var(--manila);display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+.cta h2{margin:0}.cta .btn{box-shadow:5px 5px 0 var(--manila)}
+footer{border-top:3px double var(--ink);padding:26px 5vw;font-size:12.5px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{color:var(--ink)}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}.reveal.in{opacity:1;transform:none}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}.cards,.cards.three{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat:nth-child(2){border-right:0}.stat:nth-child(-n+2){border-bottom:2px dashed rgba(22,19,14,.4)}}
+@media(max-width:560px){header{flex-wrap:wrap}nav{justify-content:flex-start;width:100%}.score{font-size:56px}.rows,.t-head{padding-left:16px;padding-right:16px}.total{padding-left:16px;padding-right:16px}.stub{margin-left:16px;margin-right:16px}.perf{margin:0 16px}.controls .btn{flex:1 1 auto;text-align:center}.brand b{font-size:22px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 </style><script>if(location.hash==='#app')location.replace('/app');</script></head><body>
-<div class="ticker" aria-hidden="true"><div id="tick"></div></div>
 <header><a class="brand" href="#"><img class="stamp-logo" src="favicon.svg" alt="RugBond rubber stamp RB logo" width="52" height="52"><span><b>RUGBOND</b><small>Bail office for anon launches</small></span></a>
-<nav><a href="#demo">The ticket</a><a href="#how">How it works</a><a href="#proof">Proof</a><a href="#limits">Limits</a><a href="https://github.com/societyhatematt/rugbond">GitHub</a><a href="app.html">Open app</a></nav></header>
-<main><div class="hero"><div>
-<p class="kicker">Case file · Flap Pool Launch · BNB Privacy</p>
+<nav><a href="#demo">The ticket</a><a href="#how">How it works</a><a href="#fairness">Fairness</a><a href="#proof">Proof &amp; limits</a><a href="https://github.com/societyhatematt/rugbond">GitHub</a><a class="app-link" href="app.html">Open app</a></nav></header>
+<main>
+<div class="hero"><div>
+<p class="kicker">Flap Pool Launch · BNB Privacy</p>
 <h1>Anon devs post <span class="bond">bail.</span><br>Rug and it is <span class="slash">slashed.</span></h1>
-<p class="lede">Nobody trusts an anon launch. RugBond makes trust a printed number: bond in escrow, dev allocation sealed but capped and vested, LP locked, max wallet enforced. One fairness receipt anyone can screenshot. Prove a bundle, the bond pays holders.</p>
-<div class="controls"><a class="btn" href="app.html">Open app</a><a class="btn ghost" href="#demo">Inspect the ticket</a><a class="btn ghost" href="#how">How it works</a></div>
-<p class="note">Testnet prototype. Demo simulated in your browser. No wallet, no real funds.</p></div>
+<p class="lede">The ticket is the product. Bond in escrow, dev allocation sealed but capped and vested, LP locked, max wallet enforced. Prove a bundle and the bond pays holders.</p>
+<div class="controls"><a class="btn green" href="app.html">Open app</a><a class="btn ghost" href="#how">How it works</a></div>
+<p class="note">Testnet prototype. Demo simulated in your browser. No wallet, no real funds, nothing deployed yet.</p></div>
 <div id="demo"><article class="ticket" id="ticket" aria-label="RugBond fairness receipt">
-<div class="t-head"><div><div class="no">Bail ticket · No. RB-0001 · Example Token $EXMPL</div><div class="t-title">Anon dev bonded</div><div class="no">Flap: <a href="https://flap.sh" rel="noopener">flap.sh/launch/EXMPL</a> (placeholder)</div></div><span class="badge" id="badge">Bonded</span></div>
+<div class="t-head"><div><div class="no">Bail ticket · No. RB-0001 · Example Token $EXMPL</div><div class="t-title">Anon dev bonded</div><div class="no">Example ticket · Flap launch link prints at testnet deploy</div></div><span class="badge" id="badge">Bonded</span></div>
 <div class="rows">
 <div class="row"><span>Bond posted</span><span class="dots"></span><b>5 BNB</b></div>
 <div class="row"><span>Dev allocation, sealed (cap 5%)</span><span class="dots"></span><b>3% locked 30d</b></div>
 <div class="row"><span>Max wallet</span><span class="dots"></span><b>1%</b></div>
 <div class="row"><span>LP</span><span class="dots"></span><span class="ok">LOCKED</span></div>
 <div class="row"><span>Bundle evidence</span><span class="dots"></span><b id="evidence">none filed</b></div></div>
-<div class="formula" aria-label="Fairness formula">
-<div class="row"><span>Base</span><span class="dots"></span><b>52</b></div>
-<div class="row"><span>Dev 3% at or under cap</span><span class="dots"></span><b>+12</b></div>
-<div class="row"><span>Max wallet 1%</span><span class="dots"></span><b>+10</b></div>
-<div class="row"><span>Vest 30d</span><span class="dots"></span><b>+10</b></div>
-<div class="row"><span>LP lock 30d</span><span class="dots"></span><b>+8</b></div>
-<div class="row" id="penaltyRow" hidden><span style="color:var(--red)">Bundle proven penalty</span><span class="dots"></span><b style="color:var(--red)">-51</b></div>
-<p class="note">Formula: 52 + 12 + 10 + 10 + 8 = 92. Proven bundle: 92 - 51 = 41.</p></div>
 <div class="perf"></div>
 <div class="total"><div><small>Fairness, printed total</small><div class="note" id="verdict">Clean launch. Bond returns if dev behaves.</div></div><div class="score" id="score">92</div></div>
-<div class="barcode" aria-hidden="true"></div>
 <div class="stub payout" id="payout"><div class="rows">
 <div class="no">Payout stub · tear here</div>
-<div class="row"><span>Hunter, identity sealed</span><span class="dots"></span><b>0.5 BNB paid</b></div>
+<div class="row"><span>Hunter, paid to stored submitter wallet</span><span class="dots"></span><b>0.5 BNB</b></div>
 <div class="row"><span>Holders, pro rata</span><span class="dots"></span><b>4.5 BNB</b></div>
 <div class="row"><span>Dev bond remaining</span><span class="dots"></span><b>0 BNB</b></div>
-<div class="row"><span>Evidence hash, public after slash</span></div>
-<div class="hash" id="evidenceHash">hash public, content sealed</div></div></div><div class="slashed" aria-hidden="true"><span>SLASHED</span></div></article>
+<div class="row"><span>Evidence hash, public since filing</span></div>
+<div class="hash" id="evidenceHash">hash public, content sealed</div></div></div>
+<div class="slashed" aria-hidden="true"><span>SLASHED</span></div></article>
 <div class="controls"><button class="btn" id="evidenceBtn">1. File bundle evidence</button>
 <button class="btn" id="confirmBtn" disabled>2. Verifier confirms</button>
 <button class="btn red" id="slashBtn" disabled>3. Slash bond</button>
 <button class="btn ghost" id="resetBtn">Reset ticket</button></div>
 <p class="note" id="log">Evidence hash prints public on filing. Content stays sealed until slash. Only cluster size and verdict print.</p></div></div>
+
+<div class="stats" aria-label="RugBond key numbers">
+<div class="stat"><b>5 BNB</b><span>Example bond</span></div>
+<div class="stat"><b>5%</b><span>Dev allocation cap</span></div>
+<div class="stat"><b>24h</b><span>Appeal window</span></div>
+<div class="stat"><b>10%</b><span>Hunter bounty</span></div></div>
+
 <section id="how" class="reveal"><h2>How it works</h2><hr class="rule"><div class="cards">
-<div class="card"><div class="no">EXHIBIT A</div><h3>Post bail</h3><p>Dev escrows BNB in BondEscrow. Allocation is a sealed hash commitment, capped at 5 percent, vested. Identity stays sealed.</p></div>
-<div class="card"><div class="no">EXHIBIT B</div><h3>Print fairness</h3><p>One receipt call returns bond, dev percent, max wallet, locks and fairness score. Screenshot settles the argument.</p></div>
-<div class="card"><div class="no">EXHIBIT C</div><h3>Hunt the bundle</h3><p>BundleHunters file evidence, hash public, content sealed. Filing puts the ticket AT RISK, fairness stays 92. Verifier confirms after a 24h appeal window, then fairness drops 92 to 41.</p></div>
-<div class="card"><div class="no">EXHIBIT D</div><h3>Slash or release</h3><p>Objective triggers only: LP pulled, dev dump past cap, bundle proven. Hunter 10 percent, holders the rest. No rug, bond returns. Behaving is free.</p></div>
+<div class="card"><div class="no">01</div><h3>Post bail</h3><p>Dev escrows BNB in BondEscrow. Allocation is a sealed hash commitment, capped at 5 percent, vested. Identity stays sealed.</p></div>
+<div class="card"><div class="no">02</div><h3>Print the ticket</h3><p>One receipt call returns bond, dev percent, max wallet, locks and fairness. Screenshot settles the argument.</p></div>
+<div class="card"><div class="no">03</div><h3>Hunt the bundle</h3><p>Hunters file evidence, hash public, content sealed. Ticket stamps AT RISK, fairness holds. Verifier confirms after the 24h appeal window.</p></div>
+<div class="card"><div class="no">04</div><h3>Slash or release</h3><p>Objective triggers only: LP pulled, dev dump past cap, bundle proven. Hunter 10 percent, holders the rest. No rug, bond returns.</p></div>
 </div></section>
-<section id="proof" class="reveal"><h2>Proof on file, local Foundry</h2><hr class="rule">
-<table><tr><th>Claim</th><th>Local Foundry evidence, not deployed</th></tr>
-<tr><td>Bond card, fairness 92</td><td>testBondCardFairness92</td></tr>
-<tr><td>Dev allocation cap enforced</td><td>testDevAllocCapEnforced</td></tr>
-<tr><td>Filed at risk, appeal, verifier confirms, fairness 41, slash pays</td><td>testBundleSlashPaysStoredHunterAndMerkleClaim</td></tr>
-<tr><td>Bond releases after lock</td><td>testReleaseAfterLock</td></tr>
-<tr><td>Slash is verifier only</td><td>testSlashVerifierOnly</td></tr></table>
-<p class="note">Local Foundry only, solc 0.8.24, 12 of 12 pass. Nothing deployed yet, no testnet tx to link. Who pays: the launcher. Bond plus fee is marketing, cheaper than KOL calls.</p></section>
-<section id="limits" class="reveal"><h2>Honest limits</h2><hr class="rule"><div class="limits"><ul>
-<li>Testnet and preview prototype, not audited, no real funds in the demo.</li>
-<li>Slash triggers are objective only. A verifier attests in the MVP.</li>
-<li>Privacy is exact: dev and hunter identity sealed, allocation sealed until reveal. Bond, triggers and payouts public. No anonymity claim.</li>
-<li>Sybil defence is imperfect. Max wallet plus bundle evidence is defence in depth.</li>
-<li>Flap mainnet factory must be audited and enabled by Flap. Testnet first, stated plainly.</li>
-</ul></div></section></main>
-<footer><span>RUGBOND · BAIL OFFICE FOR ANON LAUNCHES</span><span><a href="app.html">Open app</a> · Flap track · BNB Privacy Hackathon · deadline 16 Jan 2027</span></footer>
+
+<section id="fairness" class="reveal"><h2>Fairness, itemised once</h2><hr class="rule">
+<div class="formula" aria-label="Fairness formula">
+<div class="row"><span>Base: bond posted + sealed allocation commitment</span><span class="dots"></span><b>52</b></div>
+<div class="row"><span>Dev 3% at or under 5% cap</span><span class="dots"></span><b>+12</b></div>
+<div class="row"><span>Max wallet 1%</span><span class="dots"></span><b>+10</b></div>
+<div class="row"><span>Vest 30d</span><span class="dots"></span><b>+10</b></div>
+<div class="row"><span>LP lock 30d</span><span class="dots"></span><b>+8</b></div>
+<div class="row" id="penaltyRow" hidden><span class="danger">Bundle proven: max-wallet premise broken</span><span class="dots"></span><b class="danger">-51</b></div>
+<p class="note">52 + 12 + 10 + 10 + 8 = 92. Proven bundle: 92 - 51 = 41. Weights are RugBond v0 policy, printed on every ticket. Inputs are dev-declared until a verifier attests them against the token and Flap.</p>
+</div></section>
+
+<section id="proof" class="reveal"><h2>Proof &amp; limits</h2><hr class="rule"><div class="cards three">
+<div class="card"><div class="no">LOCAL PROOF</div><h3>Foundry tests pass</h3><p>Escrow, cap, appeal, slash and Merkle claims are tested locally, including <span class="hash">testDevAllocCapAndMinLocksEnforced</span>. Run <b>forge test</b> in the repo.</p></div>
+<div class="card"><div class="no">TESTNET LABEL</div><h3>Not deployed yet</h3><p>No testnet transaction to link today. Demo is simulated, no wallet, no real funds. Flap mainnet factory needs Flap audit and enablement first.</p></div>
+<div class="card"><div class="no">VERIFIER</div><h3>Objective triggers</h3><p>MVP verifier attests bundle, LP and vesting checks. Dev may dispute once in 24h. Privacy is exact: identity and allocation sealed, bond and payouts public.</p></div>
+</div></section>
+
+<div class="cta"><div><h2>Post bail. Hunt. Claim.</h2><p class="note" style="color:var(--paper2)">Connected demo: create a ticket, file evidence, verifier confirms, slash, claim.</p></div><a class="btn green" href="app.html">Open app</a></div>
+</main>
+<footer><span>RUGBOND · BAIL OFFICE FOR ANON LAUNCHES</span><span><a href="https://github.com/societyhatematt/rugbond">GitHub</a> · <a href="app.html">Open app</a> · Flap track · BNB Privacy Hackathon</span></footer>
 <script>
-document.getElementById('tick').textContent='BONDED 5 BNB · DEV 3% LOCKED 30D · MAX WALLET 1% · LP LOCKED · FAIRNESS 92 · BUNDLE PROVEN = BOND SLASHED · '.repeat(4);
 const $=id=>document.getElementById(id),ticket=$('ticket'),score=$('score');
 function flipTo(v,bad){score.classList.remove('flip');void score.offsetWidth;score.classList.add('flip');setTimeout(()=>{score.textContent=v;score.classList.toggle('bad',bad)},240)}
-$('evidenceBtn').onclick=()=>{$('evidence').textContent='filed, hash public, content sealed, 38% claimed';$('badge').textContent='At risk';$('badge').classList.add('bad');$('verdict').textContent='Evidence filed. Fairness stays 92 until verifier confirms. 24h appeal window open.';$('log').textContent='State 2 of 3: AT RISK pending. Filed is not proven.';$('evidenceBtn').disabled=true;$('confirmBtn').disabled=false};
+$('evidenceBtn').onclick=()=>{$('evidence').textContent='filed, hash public, content sealed, 38% claimed';$('badge').textContent='At risk';$('badge').classList.add('bad');$('verdict').textContent='Evidence filed. Fairness stays 92 until verifier confirms. 24h appeal window open.';$('log').textContent='AT RISK pending. Filed is not proven.';$('evidenceBtn').disabled=true;$('confirmBtn').disabled=false};
 $('confirmBtn').onclick=()=>{flipTo(41,true);$('penaltyRow').hidden=false;$('evidence').textContent='38% supply, 1 source, proven';$('verdict').textContent='Verifier confirmed after appeal window. Fairness 92 to 41.';$('log').textContent='Objective cluster verified. Ready to slash.';$('confirmBtn').disabled=true;$('slashBtn').disabled=false};
-$('slashBtn').onclick=()=>{ticket.classList.add('slash','tear');$('payout').classList.add('open','drop');$('badge').textContent='Slashed';$('evidenceHash').textContent='0x9f2c...evidence-hash-public-since-filing';$('verdict').textContent='Bond slashed. Hunter paid, holders claim pro rata.';$('log').textContent='State 3 of 3: SLASHED. Hunter 0.5 BNB, holders 4.5 BNB, dev 0.';$('slashBtn').disabled=true};
+$('slashBtn').onclick=()=>{ticket.classList.add('slash','tear');$('payout').classList.add('open','drop');$('badge').textContent='Slashed';$('evidenceHash').textContent='0x9f2c...evidence-hash-public-since-filing';$('verdict').textContent='Bond slashed. Hunter paid, holders claim pro rata.';$('log').textContent='SLASHED. Hunter 0.5 BNB, holders 4.5 BNB, dev 0.';$('slashBtn').disabled=true};
 $('resetBtn').onclick=()=>{ticket.classList.remove('slash','tear');$('payout').classList.remove('open','drop');$('penaltyRow').hidden=true;flipTo(92,false);$('evidence').textContent='none filed';$('evidenceHash').textContent='hash public, content sealed';$('badge').textContent='Bonded';$('badge').classList.remove('bad');$('verdict').textContent='Clean launch. Bond returns if dev behaves.';$('log').textContent='Evidence hash prints public on filing. Content stays sealed until slash. Only cluster size and verdict print.';$('evidenceBtn').disabled=false;$('confirmBtn').disabled=true;$('slashBtn').disabled=true;ticket.style.animation='none';void ticket.offsetWidth;ticket.style.animation=''};
 const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('in')),{threshold:.12});
 document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
