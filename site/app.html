@@ -86,9 +86,6 @@ input,select{width:100%;padding:10px;border:2px solid var(--ink);background:#FBF
 @media(max-width:860px){.hero{grid-template-columns:1fr}header{flex-wrap:wrap}nav{display:flex;flex-wrap:wrap;gap:8px 14px;width:100%}nav a{margin-left:0}.score{font-size:58px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 </style></head><body>
-<div class="ticker" aria-hidden="true"><div id="tick"></div></div>
-<header><a class="brand" href="index.html"><img class="stamp-logo" src="favicon.svg" alt="RugBond rubber stamp RB logo" width="52" height="52"><span><b>RUGBOND</b><small>Bail office for anon launches</small></span></a>
-<nav><a href="index.html">Home</a><a href="#demo">The ticket</a><a href="#app">App</a><a href="index.html#how">How it works</a><a href="index.html#proof">Proof</a><a href="https://github.com/societyhatematt/rugbond">GitHub</a></nav></header>
 <main>
 <section style="padding-top:34px"><p class="kicker">Bail office · App</p><h1 style="font-size:clamp(36px,6vw,64px)">Post bail.<br>Hunt. <span class="slash">Claim.</span></h1>
 <p class="lede">Create a bonded ticket, file bundle evidence, or claim the slash pool. Demo simulated in your browser, no wallet, no real funds.</p>
@@ -156,7 +153,6 @@ input,select{width:100%;padding:10px;border:2px solid var(--ink);background:#FBF
 </main>
 <footer><span>RUGBOND APP · BAIL OFFICE FOR ANON LAUNCHES</span><span><a href="index.html">Home</a> · Flap track · BNB Privacy Hackathon</span></footer>
 <script>
-document.getElementById('tick').textContent='BONDED 5 BNB · DEV 3% LOCKED 30D · MAX WALLET 1% · LP LOCKED · FAIRNESS 92 · BUNDLE PROVEN = BOND SLASHED · '.repeat(4);
 const $=id=>document.getElementById(id),ticket=$('ticket'),score=$('score');
 function flipTo(v,bad){score.classList.remove('flip');void score.offsetWidth;score.classList.add('flip');setTimeout(()=>{score.textContent=v;score.classList.toggle('bad',bad)},240)}
 $('evidenceBtn').onclick=()=>{$('evidence').textContent='filed, hash public, content sealed, 38% claimed';$('badge').textContent='At risk';$('badge').classList.add('bad');$('verdict').textContent='Evidence filed. Fairness stays 92 until verifier confirms. 24h appeal window open.';$('log').textContent='State 2 of 3: AT RISK pending. Filed is not proven.';$('evidenceBtn').disabled=true;$('confirmBtn').disabled=false};
