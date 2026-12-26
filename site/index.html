@@ -4,7 +4,7 @@
 <meta name="description" content="RugBond: bonded anon launches on Flap. Fairness receipt, sealed bundle evidence, bond slashed to holders.">
 <link rel="icon" href="favicon.svg">
 <style>
-:root{--paper:#F4EDDA;--paper2:#EFE3C8;--ink:#16130E;--red:#B3261E;--green:#1E7A3C;--manila:#DCBD82;--faded:#6B6250}
+:root{--paper:#F4EDDA;--paper2:#EFE3C8;--ink:#16130E;--red:#B3261E;--manila:#DCBD82;--faded:#6B6250}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 Georgia,serif;background-image:repeating-linear-gradient(0deg,transparent,transparent 27px,rgba(22,19,14,.045) 28px)}
 .ticker{background:var(--ink);color:var(--paper);overflow:hidden;white-space:nowrap}
@@ -12,7 +12,7 @@ body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 Georgia,se
 @keyframes tick{to{transform:translateX(-50%)}}
 header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 5vw;border-bottom:2px solid var(--ink)}
 .brand{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--ink)}
-.stamp-logo{width:52px;height:52px;flex:none;border:3px double var(--red);color:var(--red);display:grid;place-items:center;font-family:'Arial Black',sans-serif;font-size:19px;transform:rotate(-6deg)}
+.stamp-logo{width:52px;height:52px;flex:none;display:block;border-radius:12px}
 .brand b{font-family:'Arial Black',sans-serif;font-size:26px}.brand small{display:block;font-family:ui-monospace,monospace;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--faded)}
 nav a{color:var(--ink);font-family:ui-monospace,monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin-left:20px;text-decoration:none;border-bottom:2px solid var(--manila)}
 nav a:hover{border-color:var(--red)}
@@ -20,7 +20,7 @@ main{max-width:1120px;margin:0 auto;padding:0 5vw 70px}
 .hero{padding:54px 0 10px;display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:start}
 .kicker{font-family:ui-monospace,monospace;font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--red)}
 h1{font-family:'Arial Black',sans-serif;font-size:clamp(44px,7vw,84px);line-height:.94;margin:14px 0 18px;text-transform:uppercase}
-h1 .slash{color:var(--red)}h1 .bond{color:var(--green)}
+h1 .slash{color:var(--red)}h1 .bond{color:var(--red)}
 .lede{font-size:20px;max-width:34em}
 .btn{display:inline-block;background:var(--ink);color:var(--paper);border:2px solid var(--ink);padding:13px 20px;font-family:ui-monospace,monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;cursor:pointer;box-shadow:5px 5px 0 var(--manila);transition:transform .15s,box-shadow .15s}
 .btn:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--manila)}
@@ -34,17 +34,17 @@ h1 .slash{color:var(--red)}h1 .bond{color:var(--green)}
 .t-head{padding:20px 24px 12px;border-bottom:2px dashed var(--ink);display:flex;justify-content:space-between;gap:12px}
 .no{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--faded)}
 .t-title{font-family:'Arial Black',sans-serif;font-size:30px;text-transform:uppercase;line-height:1}
-.badge{display:inline-block;border:3px double var(--green);color:var(--green);padding:4px 10px;transform:rotate(-4deg);font-family:ui-monospace,monospace;font-weight:700;letter-spacing:.16em;font-size:13px;text-transform:uppercase;height:fit-content}
+.badge{display:inline-block;border:3px double var(--red);color:var(--red);padding:4px 10px;transform:rotate(-4deg);font-family:ui-monospace,monospace;font-weight:700;letter-spacing:.16em;font-size:13px;text-transform:uppercase;height:fit-content}
 .badge.bad{border-color:var(--red);color:var(--red)}
 .rows{padding:16px 24px;font-family:ui-monospace,monospace;font-size:15px}
 .row{display:flex;align-items:baseline;gap:8px;padding:7px 0}.row .dots{flex:1;border-bottom:3px dotted rgba(22,19,14,.45);transform:translateY(-4px)}
-.row .ok{color:var(--green);font-weight:700}
+.row .ok{color:var(--red);font-weight:700}
 .perf{border-top:2px dashed var(--ink);margin:0 24px;position:relative}
 .perf:before,.perf:after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--paper);border:2px solid var(--ink)}
 .perf:before{left:-36px}.perf:after{right:-36px}
 .total{padding:16px 24px 22px;display:flex;justify-content:space-between;align-items:end}
 .total small{font-family:ui-monospace,monospace;letter-spacing:.2em;text-transform:uppercase;font-size:11px;color:var(--faded)}
-.score{font-family:'Arial Black',sans-serif;font-size:74px;line-height:.9;color:var(--green)}
+.score{font-family:'Arial Black',sans-serif;font-size:74px;line-height:.9;color:var(--red)}
 .score.flip{animation:flip .55s ease both}@keyframes flip{45%{transform:rotateX(88deg) translateY(4px)}}
 .score.bad{color:var(--red)}
 .barcode{height:42px;margin:0 24px 20px;background:repeating-linear-gradient(90deg,var(--ink) 0 3px,transparent 3px 6px,var(--ink) 6px 7px,transparent 7px 12px,var(--ink) 12px 16px,transparent 16px 19px)}
@@ -72,7 +72,7 @@ footer{border-top:3px double var(--ink);padding:26px 5vw;font-family:ui-monospac
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 </style></head><body>
 <div class="ticker" aria-hidden="true"><div id="tick"></div></div>
-<header><a class="brand" href="#"><span class="stamp-logo">RB</span><span><b>RUGBOND</b><small>Bail office for anon launches</small></span></a>
+<header><a class="brand" href="#"><img class="stamp-logo" src="favicon.svg" alt="RugBond swarm logo" width="52" height="52"><span><b>RUGBOND</b><small>Bail office for anon launches</small></span></a>
 <nav><a href="#demo">The ticket</a><a href="#how">How it works</a><a href="#proof">Proof</a><a href="#limits">Limits</a></nav></header>
 <main><div class="hero"><div>
 <p class="kicker">Case file · Flap Pool Launch · BNB Privacy</p>

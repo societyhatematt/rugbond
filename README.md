@@ -21,7 +21,7 @@ can screenshot. Objective rug triggers slash the bond to holders, and
 BundleHunters who prove a bundle get paid with identity sealed.
 
 The look is bail receipt and court ticket ephemera, not a crypto
-terminal. Paper cream, ink, stamp red, bonded green, manila. No
+terminal. Paper cream, ink, stamp red, ink, manila. No
 gradients, no glass. The launch is a perforated bail ticket with
 dotted rows and a printed fairness total. Slash lands as a huge red
 SLASHED stamp and the ticket tears. Logo: a rotated double rule
