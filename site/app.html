@@ -67,7 +67,7 @@ footer a{color:var(--ink)}
 <main>
 <p class="kicker">RugBond app · Testnet prototype, simulated</p>
 <h1>Tickets</h1>
-<p class="note">No wallet, no real funds, nothing deployed yet. Create, file, verify, slash and claim are connected in this demo state.</p>
+<p class="note">No wallet needed, no real funds. Create, file, dispute, verify, slash and claim are connected in this demo state. Demo compresses the 24h appeal and 72h dispute-resolution windows into clicks; the contract enforces real time (testnet demo instance: 180s appeal, disclosed onchain).</p><p class="note" id="proofNote">Onchain proof: BondEscrow <a href="https://testnet.bscscan.com/address/0x0F7aBa1A7b440c70E343050bC87026B05cf95f87">0x0F7aBa1A7b440c70E343050bC87026B05cf95f87</a> · slash <a href="https://testnet.bscscan.com/tx/0x677e194aef995813091e2b137c1dd9fa63e91be8c4db6f5da2447185f430366f">tx</a> · holder claim <a href="https://testnet.bscscan.com/tx/0x39d6f0fc998690065445b45038d7b007eae52c8161f140e8960df83d31a16854">tx</a> · clean release <a href="https://testnet.bscscan.com/tx/0x8915fb43e08fefd3488091ce3fc2f72916e4191c1de31d5a1f8f2e91d2f9398d">tx</a> · verifier 0x59AB82282cc8F6af4CB9dD597a04c33Aa718Dcff</p>
 <div class="tickets" id="ticketList" aria-label="Bond tickets"></div>
 
 <h2>Post · Hunt · Claim</h2><hr class="rule">
@@ -81,12 +81,12 @@ footer a{color:var(--ink)}
 <label>Vest + LP lock days (min 7)<input id="fLock" type="number" value="30" min="7" step="1"></label>
 <p class="error" id="createError" role="alert"></p>
 <button class="btn green" id="createBtn">Create ticket</button>
-<p class="note">New ticket prints below, selected, ready to hunt.</p></div>
+<p class="ok-note" id="createNote"></p><p class="note">New ticket prints below, selected, ready to hunt.</p></div>
 
 <div class="card"><div class="no">02 · BundleHunter</div><h3>File evidence</h3>
 <label>Ticket<select id="hTicket"></select></label>
 <label>Cluster % of supply (threshold 30)<input id="hCluster" type="number" value="38" min="0" max="100"></label>
-<label>Evidence hash, public on filing<input id="hHash" value="0xsealed-bundle-proof"></label>
+<label>Evidence hash, public on filing (0x + 64 hex)<input id="hHash" placeholder="0x followed by 64 hex characters" spellcheck="false"></label>
 <p class="error" id="hunterError" role="alert"></p>
 <button class="btn" id="hunterBtn">File evidence</button>
 <p class="note" id="hunterNote">Hash public, content sealed. Filing stamps AT RISK, fairness holds until verifier confirms after 24h appeal.</p></div>
@@ -102,10 +102,10 @@ footer a{color:var(--ink)}
 
 <div class="bottom">
 <article class="ticket" id="receipt" aria-label="Selected RugBond ticket receipt">
-<div class="t-head"><div><div class="no" id="rNo"></div><div class="t-title" id="rTitle"></div><div class="no">Example state · Flap link prints at testnet deploy</div></div><span class="badge" id="rBadge">Bonded</span></div>
+<div class="t-head"><div><div class="no" id="rNo"></div><div class="t-title" id="rTitle"></div><div class="no">Example state · testnet proof linked above · Flap mainnet gated</div></div><span class="badge" id="rBadge">Bonded</span></div>
 <div class="rows">
 <div class="row"><span>Bond posted</span><span class="dots"></span><b id="rBond"></b></div>
-<div class="row"><span>Dev allocation, sealed (cap 5%)</span><span class="dots"></span><b id="rDev"></b></div>
+<div class="row"><span>Dev allocation, commitment sealed (cap 5%)</span><span class="dots"></span><b id="rDev"></b></div>
 <div class="row"><span>Max wallet</span><span class="dots"></span><b id="rMax"></b></div>
 <div class="row"><span>LP + vest</span><span class="dots"></span><span class="ok" id="rLock"></span></div>
 <div class="row"><span>Bundle evidence</span><span class="dots"></span><b id="rEvidence"></b></div></div>
@@ -121,12 +121,14 @@ footer a{color:var(--ink)}
 
 <div class="card"><div class="no">Verifier set v0</div><h3>Confirm, dismiss, slash</h3>
 <p class="note" id="verifierNote"></p>
-<p>Verifier 1 checks the bundle graph, Verifier 2 checks LP and vesting, Verifier 3 reviews appeals. MVP contract takes one attester address set at testnet deploy, roadmap 2 of 3. Dev may dispute once in the 24h window. No trigger slashes while a dispute is open. If the verifier never resolves within 7 days, anyone can expire the dispute and the unproven evidence is dismissed by default. Hunter bounty is pull-payment to the stored submitter, and the verifier can replace a squatting first-filer before slash. Claim root can be corrected until the first claim, with a 30-day fallback claim if none is posted.</p>
+<p>Verifier 1 checks the bundle graph, Verifier 2 checks LP and vesting, Verifier 3 reviews appeals. MVP contract takes one attester address set at testnet deploy, roadmap 2 of 3. Dev may dispute once in the 24h appeal window. No trigger slashes while a dispute is open. If the verifier never resolves within 72h, anyone can expire the dispute and the unproven evidence is dismissed by default. Hunter bounty is pull-payment to the stored submitter, and the verifier can replace a squatting first-filer before slash. Claim root can be corrected until the first claim, with a 30-day fallback claim if none is posted.</p>
 <div class="controls">
+<button class="btn ghost" id="disputeBtn">Dev disputes evidence</button>
 <button class="btn" id="confirmBtn">Verifier confirms bundle</button>
 <button class="btn ghost" id="dismissBtn">Dismiss evidence</button>
 <button class="btn red" id="slashBtn">Slash bond</button></div>
-<p class="error" id="verifierError" role="alert"></p></div>
+<p class="note">Appeal timer: 24h to dispute after filing, verifier resolves within 72h or anyone expires the dispute and evidence is dismissed. Demo compresses both windows into clicks. No slash while a dispute is open.</p>
+<p class="error" id="verifierError" role="alert"></p><p class="ok-note" id="verifierOk"></p></div>
 </div>
 </main>
 <footer><span>RUGBOND APP · SIMULATED TESTNET DEMO</span><span><a href="index.html">Back to landing</a> · <a href="https://github.com/societyhatematt/rugbond">GitHub</a></span></footer>
@@ -134,48 +136,51 @@ footer a{color:var(--ink)}
 const $=id=>document.getElementById(id);
 let seq=3,selectedId='RB-0001';
 const tickets=[
-{id:'RB-0001',name:'Example Token',ticker:'EXMPL',bond:5,dev:3,max:1,lock:30,fairness:92,status:'Bonded',evidence:'none filed',hash:'',cluster:0,pool:0,claimedPct:0},
-{id:'RB-0002',name:'Risk Token',ticker:'RISK',bond:2,dev:4,max:1,lock:30,fairness:92,status:'At risk',evidence:'filed, hash public, content sealed, 34% claimed',hash:'0xsealed-risk-proof',cluster:34,pool:0,claimedPct:0},
-{id:'RB-0003',name:'Gone Token',ticker:'GONE',bond:5,dev:3,max:1,lock:30,fairness:41,status:'Slashed',evidence:'38% supply, 1 source, proven',hash:'0x9f2c...evidence-hash-public-since-filing',cluster:38,pool:4.5,claimedPct:0}
+{id:'RB-0001',name:'Example Token',ticker:'EXMPL',bond:5,dev:3,max:1,lock:30,fairness:92,status:'Bonded',evidence:'none filed',hash:'',cluster:0,pool:0,claimedPct:0,youClaimed:false},
+{id:'RB-0002',name:'Risk Token',ticker:'RISK',bond:2,dev:4,max:1,lock:30,fairness:80,status:'At risk',evidence:'filed, hash public, content sealed, 34% claimed',hash:'0x298f27e3542e9212799b112b1e5a6061f9b11f2d6b40e8ff9811f818a5e3ae9f',cluster:34,pool:0,claimedPct:0,youClaimed:false},
+{id:'RB-0003',name:'Gone Token',ticker:'GONE',bond:5,dev:3,max:1,lock:30,fairness:41,status:'Slashed',evidence:'38% supply, 1 source, proven',hash:'0x62b0028ee024e580844984ca70b3a2f8c0d0765f8c30b96f9c83316203d0d31f',cluster:38,pool:4.5,claimedPct:0,youClaimed:false}
 ];
 const sel=()=>tickets.find(t=>t.id===selectedId);
 const fmt=n=>Number(n).toFixed(3).replace(/\.?0+$/,'');
-function fairness(dev,max,lock){let s=52;if(dev<=5)s+=12;if(max<=1)s+=10;else if(max<=2)s+=5;if(lock>=30)s+=10;else if(lock>=7)s+=5;if(lock>=30)s+=8;else if(lock>=7)s+=4;return s}
+function fairness(dev,max,lock){let s=52;if(dev<=3)s+=12;if(max<=1)s+=10;if(lock>=30)s+=18;return s} // matches BondEscrow._fairness: dev<=3% +12, max<=1% +10, vest>=30d +10, LP>=30d +8
 function render(){
  const list=$('ticketList');list.replaceChildren();
  tickets.forEach(t=>{
   const b=document.createElement('button');b.type='button';b.className='mini-ticket'+(t.id===selectedId?' selected':'');
   const head=document.createElement('b');head.textContent='$'+t.ticker+' · '+t.name;
-  const badge=document.createElement('span');badge.className='badge'+(t.status==='Bonded'?'':' bad');badge.textContent=t.status;
+  const badge=document.createElement('span');badge.className='badge'+(t.status==='Bonded'?'':' bad');badge.textContent=t.status.toUpperCase();
   const meta=document.createElement('span');meta.className='meta';
   meta.textContent=t.id+' · '+fmt(t.bond)+' BNB bond · dev '+t.dev+'% · fairness '+t.fairness+(t.status==='Slashed'?' · pool '+fmt(t.pool)+' BNB left':'');
   b.append(head,document.createTextNode(' '),badge,meta);
   b.onclick=()=>{selectedId=t.id;render()};
   list.append(b);
  });
- const hunt=$('hTicket');hunt.replaceChildren();
- tickets.filter(t=>t.status==='Bonded').forEach(t=>{const o=document.createElement('option');o.value=t.id;o.textContent=t.id+' $'+t.ticker;hunt.append(o)});
+ const hunt=$('hTicket');const prevHunt=hunt.value;hunt.replaceChildren();
+ tickets.filter(t=>t.status==='Bonded').forEach(t=>{const o=document.createElement('option');o.value=t.id;o.textContent=t.id+' $'+t.ticker+' · bond '+fmt(t.bond)+' BNB · fairness '+t.fairness;hunt.append(o)});
  if(!hunt.options.length){const o=document.createElement('option');o.value='';o.textContent='No bonded ticket to hunt';hunt.append(o)}
+ if([...hunt.options].some(o=>o.value===prevHunt))hunt.value=prevHunt;
+ else if([...hunt.options].some(o=>o.value===selectedId))hunt.value=selectedId;
  const claim=$('cTicket');const prev=claim.value;claim.replaceChildren();
  tickets.filter(t=>t.status==='Slashed').forEach(t=>{const o=document.createElement('option');o.value=t.id;o.textContent=t.id+' $'+t.ticker+' · pool '+fmt(t.pool)+' BNB';claim.append(o)});
- if([...claim.options].some(o=>o.value===prev))claim.value=prev;
+ if([...claim.options].some(o=>o.value===prev))claim.value=prev;else if([...claim.options].some(o=>o.value===selectedId))claim.value=selectedId;
  const t=sel();if(!t)return;
  $('rNo').textContent='Bail ticket · No. '+t.id+' · '+t.name+' $'+t.ticker;
- $('rTitle').textContent=t.status==='Slashed'?'Bond slashed':t.status==='At risk'?'Evidence filed':'Anon dev bonded';
- const badge=$('rBadge');badge.textContent=t.status;badge.classList.toggle('bad',t.status!=='Bonded');
+ $('rTitle').textContent=t.status==='Slashed'?'Bond slashed':t.status==='Proven'?'Bundle proven':t.status==='At risk'?(t.disputed?'Evidence disputed':'Evidence filed'):'Anon dev bonded';
+ const badge=$('rBadge');badge.textContent=t.status.toUpperCase();badge.classList.toggle('bad',t.status!=='Bonded');
  $('rBond').textContent=fmt(t.bond)+' BNB';
  $('rDev').textContent=t.dev+'% locked '+t.lock+'d';
  $('rMax').textContent=t.max+'%';
  $('rLock').textContent='LOCKED '+t.lock+'D';
  $('rEvidence').textContent=t.evidence;
  $('rScore').textContent=t.fairness;$('rScore').classList.toggle('bad',t.fairness<60);
- $('rVerdict').textContent=t.status==='Slashed'?'Bond slashed. Holders claim the pool.':t.status==='At risk'?'Filed is not proven. Fairness holds, 24h appeal open.':'Clean launch. Bond returns if dev behaves.';
+ $('rVerdict').textContent=t.status==='Slashed'?'Bond slashed. Holders claim the pool.':t.status==='Proven'?'Bundle proven. Fairness dropped, ready to slash.':t.status==='At risk'?(t.disputed?'Disputed. Slash paused until verifier resolves within 72h.':'Filed is not proven. Fairness holds, 24h appeal open.'):'Clean launch. Bond returns if dev behaves.';
  $('rPayout').hidden=t.status!=='Slashed';
  if(t.status==='Slashed'){$('rHunter').textContent=fmt(t.bond*0.1)+' BNB';$('rPool').textContent=fmt(t.pool)+' BNB';$('rHash').textContent=t.hash||'hash public since filing'}
- $('confirmBtn').disabled=t.status!=='At risk';
- $('dismissBtn').disabled=t.status!=='At risk';
- $('slashBtn').disabled=!(t.status==='At risk'&&t.proven);
- $('verifierNote').textContent='Selected '+t.id+' $'+t.ticker+': '+t.status+(t.proven?', bundle proven, ready to slash.':t.status==='At risk'?', awaiting verifier after appeal.':'.');
+ $('confirmBtn').disabled=!(t.status==='At risk'&&!t.proven);
+ $('dismissBtn').disabled=!(t.status==='At risk'||t.status==='Proven');
+ $('disputeBtn').disabled=!(t.status==='At risk'&&!t.disputed);
+ $('slashBtn').disabled=t.status!=='Proven';
+ $('verifierNote').textContent='Selected '+t.id+' $'+t.ticker+': '+t.status.toUpperCase()+(t.status==='Proven'?', ready to slash.':t.disputed?', dispute open, slash paused.':t.status==='At risk'?', awaiting verifier after appeal.':'.');
 }
 $('createBtn').onclick=()=>{
  const name=$('fName').value.trim(),ticker=$('fTicker').value.trim().toUpperCase(),bond=+$('fBond').value,dev=+$('fDev').value,max=+$('fMax').value,lock=+$('fLock').value;
@@ -189,9 +194,9 @@ $('createBtn').onclick=()=>{
  else if(!(lock>=7))err='Rejected: vest and LP lock minimum is 7 days.';
  $('createError').textContent=err;if(err)return;
  seq+=1;const id='RB-'+String(seq).padStart(4,'0');
- tickets.unshift({id,name,ticker,bond,dev,max,lock,fairness:fairness(dev,max,lock),status:'Bonded',evidence:'none filed',hash:'',cluster:0,pool:0,claimedPct:0});
+ tickets.unshift({id,name,ticker,bond,dev,max,lock,fairness:fairness(dev,max,lock),status:'Bonded',evidence:'none filed',hash:'',cluster:0,pool:0,claimedPct:0,youClaimed:false});
  selectedId=id;render();
- $('createError').textContent='';$('hunterNote').textContent='Ticket '+id+' $'+ticker+' created and selected. File evidence against it in Hunt.';
+ $('createError').textContent='';$('createNote').textContent='Created '+id+' $'+ticker+', fairness '+fairness(dev,max,lock)+', stamp BONDED.';$('hunterNote').textContent='Ticket '+id+' $'+ticker+' created and selected. File evidence against it in Hunt.';
 };
 $('hunterBtn').onclick=()=>{
  const id=$('hTicket').value,cluster=+$('hCluster').value,hash=$('hHash').value.trim();
@@ -199,36 +204,43 @@ $('hunterBtn').onclick=()=>{
  if(!id)err='No bonded ticket available to hunt.';
  else if(!(cluster>=30))err='Rejected: cluster '+cluster+'% is under the 30% evidence threshold.';
  else if(cluster>100)err='Cluster cannot exceed 100%.';
- else if(hash.length<6)err='Evidence hash required, it prints public on filing.';
+ else if(!/^0x[0-9a-fA-F]{64}$/.test(hash))err='Rejected: evidence hash must be 0x + 64 hex characters.';
+ else if(/^0x0{64}$/.test(hash))err='Rejected: zero hash is not evidence.';
+ $('hHash').classList.toggle('invalid',!!err&&err.includes('hash'));
  $('hunterError').textContent=err;if(err)return;
  const t=tickets.find(x=>x.id===id);
- t.status='At risk';t.cluster=cluster;t.hash=hash;t.proven=false;
+ t.status='At risk';t.cluster=cluster;t.hash=hash;t.proven=false;t.disputed=false;
  t.evidence='filed, hash public, content sealed, '+cluster+'% claimed';
  selectedId=id;render();
  $('hunterNote').textContent='Filed on '+id+'. AT RISK, fairness holds at '+t.fairness+'. Verifier confirms after appeal, below.';
 };
-$('confirmBtn').onclick=()=>{const t=sel();if(!t||t.status!=='At risk')return;
- t.proven=true;t.fairness=Math.max(0,t.fairness-51);
- t.evidence=t.cluster+'% supply, 1 source, proven';$('verifierError').textContent='';render()};
-$('dismissBtn').onclick=()=>{const t=sel();if(!t||t.status!=='At risk')return;
- t.status='Bonded';t.proven=false;t.evidence='dismissed by verifier, none active';t.hash='';t.cluster=0;
+$('disputeBtn').onclick=()=>{const t=sel();if(!t||t.status!=='At risk'||t.disputed){$('verifierError').textContent='Dispute needs filed, undisputed evidence.';return}
+ t.disputed=true;$('verifierError').textContent='';render();
+ $('verifierOk').textContent='Dev disputed '+t.id+'. Slash paused; verifier resolves within 72h (demo: next click). Confirm = evidence stands, Dismiss = evidence falls.'};
+$('confirmBtn').onclick=()=>{const t=sel();if(!t||t.status!=='At risk'||t.proven){$('verifierError').textContent='Already proven or no evidence to confirm.';return}
+ t.proven=true;t.disputed=false;t.status='Proven';t.fairness=Math.max(0,t.fairness-51);
+ t.evidence=t.cluster+'% supply, 1 source, proven';$('verifierError').textContent='';render();
+ $('verifierOk').textContent='PROVEN on '+t.id+'. Fairness '+t.fairness+'. Slash is armed.'};
+$('dismissBtn').onclick=()=>{const t=sel();if(!t||!(t.status==='At risk'||t.status==='Proven'))return;
+ t.status='Bonded';t.proven=false;t.disputed=false;t.evidence='dismissed by verifier, none active';t.hash='';t.cluster=0;
  if(t.fairness<60)t.fairness=fairness(t.dev,t.max,t.lock);
- $('verifierError').textContent='';render()};
-$('slashBtn').onclick=()=>{const t=sel();if(!t||!(t.status==='At risk'&&t.proven)){$('verifierError').textContent='Slash needs a proven bundle first.';return}
+ $('verifierError').textContent='';render();$('verifierOk').textContent='Evidence dismissed on '+t.id+'. Stamp back to BONDED, fairness '+t.fairness+'.'};
+$('slashBtn').onclick=()=>{const t=sel();if(!t||t.status!=='Proven'){$('verifierError').textContent='Slash needs a PROVEN bundle first.';return}
  t.status='Slashed';t.pool=t.bond*0.9;t.claimedPct=0;$('verifierError').textContent='';render();
- $('claimNote').textContent='Slashed '+t.id+'. Hunter '+fmt(t.bond*0.1)+' BNB, holder pool '+fmt(t.pool)+' BNB ready in Claim.'};
+ $('verifierOk').textContent='SLASHED '+t.id+'.';$('claimNote').textContent='Slashed '+t.id+'. Hunter '+fmt(t.bond*0.1)+' BNB pull-payment, holder pool '+fmt(t.pool)+' BNB ready in Claim.'};
 function claimCalc(){
  const id=$('cTicket').value,share=+$('cShare').value;
  const t=tickets.find(x=>x.id===id);
  if(!t)return{err:'No slashed ticket to claim from.'};
  if(!(share>0)||share>100)return{err:'Share must be above 0 and at most 100%.'};
+ if(t.youClaimed)return{err:'Rejected: you already claimed from '+t.id+'. One claim per holder.'};
  if(t.claimedPct+share>100)return{err:'Rejected: only '+fmt(100-t.claimedPct)+'% of this pool is unclaimed.'};
  return{t,share,amount:t.bond*0.9*share/100};
 }
 $('calcBtn').onclick=()=>{const r=claimCalc();$('claimError').textContent=r.err||'';
  $('claimNote').textContent=r.err?'':'Your claim: '+fmt(r.amount)+' BNB from '+r.t.id+' holder pool.'};
 $('claimBtn').onclick=()=>{const r=claimCalc();$('claimError').textContent=r.err||'';if(r.err){$('claimNote').textContent='';return}
- r.t.claimedPct+=r.share;r.t.pool=Math.max(0,r.t.bond*0.9*(100-r.t.claimedPct)/100);
+ r.t.youClaimed=true;r.t.claimedPct+=r.share;r.t.pool=Math.max(0,r.t.bond*0.9*(100-r.t.claimedPct)/100);
  selectedId=r.t.id;render();
  $('claimNote').textContent='Claimed '+fmt(r.amount)+' BNB from '+r.t.id+'. Pool left '+fmt(r.t.pool)+' BNB.'};
 render();

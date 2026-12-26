@@ -1,13 +1,19 @@
-# Testnet deploy prep (not deployed)
+# Testnet deployment record
 
-Status: local Foundry only, 19 of 19 tests pass. No contract deployed,
-no testnet transaction exists yet. Proof table labels say so.
+Deployed on BSC testnet, chain 97. No keys in repo, deployer key held
+in secure local env only.
 
-When Matthew approves:
-1. Fund a testnet wallet with tBNB (chain 97).
-2. Name the verifier attester address (Verifier Set v0 in site).
-3. Set BSC_TESTNET_RPC, PRIVATE_KEY, VERIFIER_ADDRESS locally.
-   Never commit keys. `.env` is gitignored.
-4. Run `script/deploy-testnet.sh` (dry check), then `DEPLOY=1` run.
-5. Record contract address + tx here, update README proof table,
-   create one real bonded ticket, file evidence, appeal, slash.
+- BondEscrow: [`0x0F7aBa1A7b440c70E343050bC87026B05cf95f87`](https://testnet.bscscan.com/address/0x0F7aBa1A7b440c70E343050bC87026B05cf95f87)
+- MockToken: [`0x32F7feDfE5497cd9625F148E765Ba368F03352E6`](https://testnet.bscscan.com/address/0x32F7feDfE5497cd9625F148E765Ba368F03352E6)
+- Verifier attester: [`0x59AB82282cc8F6af4CB9dD597a04c33Aa718Dcff`](https://testnet.bscscan.com/address/0x59AB82282cc8F6af4CB9dD597a04c33Aa718Dcff)
+- Hunter: `0x82C88fb689c85F27Af7A14e7d50E60501Ae187B9` · Holder: `0xAFC0b92E9747f48F5fD4e444B2e7f38bcbDb508A`
+- Demo timing on this instance: appealWindow 180s, minLockDays 0.
+  Constructor caps both at production values (24h, 7 days).
+  Production deploy must use 86400 and 7.
+
+Full loop transactions are in the README proof table: deploy, create,
+attest, evidence, dispute, resolve, slash, hunter withdraw, claim
+root, holder claim, clean create, clean release.
+
+Reproduce: fund a testnet wallet, set BSC_TESTNET_RPC, PRIVATE_KEY and
+VERIFIER_ADDRESS locally, run `DEPLOY=1 script/deploy-testnet.sh`.

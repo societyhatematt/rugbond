@@ -1,6 +1,6 @@
 # RugBond
 
-![Solidity](https://img.shields.io/badge/Solidity-0.8.24-16130E) ![Foundry](https://img.shields.io/badge/tests-19%2F19%20local%20Foundry-16130E) ![BNB Chain](https://img.shields.io/badge/BNB%20Chain-testnet%20ready-F0B90B) ![Flap](https://img.shields.io/badge/Flap-Pool%20Launch-B3261E) ![License](https://img.shields.io/badge/license-MIT-blue)
+![Solidity](https://img.shields.io/badge/Solidity-0.8.24-16130E) ![Foundry](https://img.shields.io/badge/tests-22%2F22%20Foundry-16130E) ![BNB Chain](https://img.shields.io/badge/BNB%20Chain-testnet%20deployed-F0B90B) ![Flap](https://img.shields.io/badge/Flap-Pool%20Launch-B3261E) [![forge](https://github.com/societyhatematt/rugbond/actions/workflows/forge.yml/badge.svg)](https://github.com/societyhatematt/rugbond/actions/workflows/forge.yml) ![License](https://img.shields.io/badge/license-MIT-blue)
 
 **Anon devs post bail. Rug and it is slashed.**
 
@@ -29,8 +29,9 @@ rubber stamp, RB. Note: an earlier ProofSwarm swarm logo was tried and
 replaced, it fought the paper ticket UI. Motion prints, flips, slams and tears, and
 reduced motion is respected.
 
-This is a testnet prototype. It is not audited and the demo holds no
-real funds. Dev and hunter identity stays sealed and allocation stays
+BondEscrow is deployed on BSC testnet (chain 97) at
+[`0x0F7aBa1A7b440c70E343050bC87026B05cf95f87`](https://testnet.bscscan.com/address/0x0F7aBa1A7b440c70E343050bC87026B05cf95f87) with a full slash and clean-release
+loop linked in Proof below. It is not audited and holds no real funds. Dev and hunter identity stays sealed and allocation stays
 sealed until reveal. Bond, triggers and payouts stay public. RugBond
 does not claim anonymity.
 
@@ -60,12 +61,13 @@ Bundle proven:
    holders claim 4.5 BNB, evidence hash was public since filing and its
    content is revealed after slash.
 6. Click **Reset** and confirm the receipt returns to bonded, 92.
-7. Read `contracts/BondEscrow.sol`. Run `forge test`. Confirm 19 of 19
+7. Read `contracts/BondEscrow.sol`. Run `forge test`. Confirm 22 of 22
    pass, including cap enforced and verifier only slash.
 8. Read `docs/flap-integration.md` for the Flap Pool Launch path and
    the mainnet factory enablement limit, stated plainly.
 
-Steps 1 to 8 do not sign a transaction or spend BNB.
+Steps 1 to 8 do not sign a transaction or spend BNB. The real testnet
+loop is linked in Proof below.
 
 ## How it works
 
@@ -88,14 +90,15 @@ argument in one screenshot.
   claim root from balances at slash time, entitlement binds holder and
   amount, per-launch pool decrements and caps every claim. Claim, transfer,
   claim again fails the proof, and one launch cannot drain another.
-- Bond cannot release while evidence is active or in appeal. Minimum vest
-  and LP lock are 7 days, zero-day locks revert.
+- Bond cannot release while evidence is active or in appeal. Production
+  minimum vest and LP lock are 7 days, zero-day locks revert at that
+  setting.
 - First evidence filing locks hash, submitter, cluster and appeal deadline.
   Refiling cannot overwrite or extend. Hunter bounty pays the stored
   submitter, never an address supplied at slash time.
 - Dev may dispute once in the 24h bundle appeal window; verifier resolves
   before slash. No trigger slashes while a dispute is open, LP-pull and
-  dev-dump included. If the verifier never resolves within 7 days of the
+  dev-dump included. If the verifier never resolves within 72h of the
   dispute, anyone can expire it: unproven evidence is dismissed by
   default and the bond cannot freeze forever.
 - Hunter bounty is pull-payment (`withdrawHunterBounty`), credited at
@@ -103,31 +106,84 @@ argument in one screenshot.
   block slash. Verifier can replace a squatting first-filer before slash.
 - Claim leaves are double-hashed. The claim root can be corrected until
   the first claim; if none is posted within 30 days of slash, holders
-  fallback-claim pro rata by balance over the slash-time supply.
+  fallback-claim pro rata by snapshot balance at the slash block
+  (ERC20Votes checkpoint) over slash-time supply. Transferring after
+  slash cannot create a second entitlement, and tokens without
+  checkpoints revert on fallback, they use the Merkle root path.
+- Bundle fairness is computed (score minus 51, floored at 0), never
+  hardcoded to 41. A dev at 4 percent scores 80 and drops to 29.
+- Timing parameters are capped in the constructor at production values
+  (appeal at most 24h, min lock at most 7 days). The testnet demo
+  instance compresses both, 180s appeal and 0 day min lock, readable
+  onchain as `appealWindow` and `minLockDays`. Production deploys
+  24h and 7.
 - Fairness inputs are dev-declared until verifier attestation against the
   token and Flap; receipt exposes the attested flag.
 
-## Proof, local Foundry only
+## Proof
 
-Not deployed. No testnet transaction exists yet. Deploy prep:
-`docs/testnet-deploy.md` and `script/deploy-testnet.sh`, no keys in repo.
+### BSC testnet, chain 97
 
-| Claim | Evidence |
+BondEscrow: [`0x0F7aBa1A7b440c70E343050bC87026B05cf95f87`](https://testnet.bscscan.com/address/0x0F7aBa1A7b440c70E343050bC87026B05cf95f87) · MockToken:
+[`0x32F7feDfE5497cd9625F148E765Ba368F03352E6`](https://testnet.bscscan.com/address/0x32F7feDfE5497cd9625F148E765Ba368F03352E6) · Verifier attester (Verifier Set v0,
+one named address, roadmap 2 of 3):
+[`0x59AB82282cc8F6af4CB9dD597a04c33Aa718Dcff`](https://testnet.bscscan.com/address/0x59AB82282cc8F6af4CB9dD597a04c33Aa718Dcff)
+
+Testnet demo timing, disclosed: `appealWindow` 180s and `minLockDays` 0
+on this instance so the full loop runs in minutes. The constructor caps
+both at production values, 24h appeal and 7 day min lock. The slash
+launch itself used 30 day vest and LP lock, dev 3 percent, max wallet
+1 percent, fairness 92 to 41. Bonds are small testnet amounts, 0.02 and
+0.01 tBNB. Hunter and holder are separate funded testnet wallets.
+
+| Step | Transaction |
 | --- | --- |
-| Bond card, fairness 92 | `testBondCardFairness92` |
-| Dev allocation cap and min locks enforced | `testDevAllocCapAndMinLocksEnforced` |
-| Filed at risk, appeal blocks slash, verifier confirms, fairness 41, slash pays hunter 0.5 plus holder pro rata, formula checked | `testBundleSlashPaysStoredHunterAndMerkleClaim` |
-| Bond releases after lock | `testReleaseAfterLock` |
-| Slash is verifier only | `testSlashVerifierOnly` |
-| Reverting hunter cannot block slash, pull bounty | `testRevertingHunterCannotBlockSlash` |
-| Dispute expiry fallback, bond not frozen | `testDisputeExpiryFallbackDismisses` |
-| All triggers blocked mid-dispute | `testAllSlashBlockedDuringDispute` |
-| Claim root replace before first claim only | `testClaimRootReplaceBeforeFirstClaimOnly` |
-| Double-hashed leaves | `testDoubleHashedLeaf` |
-| Claim-root timeout fallback claim | `testClaimRootTimeoutFallbackClaim` |
-| Verifier replaces squatting submitter | `testVerifierReplacesSquattingSubmitter` |
+| Deploy MockToken | [0x237779c001c55ef0...](https://testnet.bscscan.com/tx/0x237779c001c55ef0a096857f2a68a14cea0627e388dd75261f7eba4c15b81c5b) |
+| Deploy BondEscrow | [0xc79528c4dc5a9301...](https://testnet.bscscan.com/tx/0xc79528c4dc5a93017bc301afb964d077a9c54f9eecb3e9a73c6ae463364d6343) |
+| Create bonded launch 0, 0.02 tBNB | [0x3d3427082a6a20eb...](https://testnet.bscscan.com/tx/0x3d3427082a6a20eb5cc17ae2d79cf90d01c8bfb57e7e48d28697727394266811) |
+| Verifier attests inputs | [0x1f53552f78cdeec2...](https://testnet.bscscan.com/tx/0x1f53552f78cdeec204ffcf986b8466b23aa5994e839c6ee24e166f007e04ee05) |
+| Hunter files bundle evidence, 38 percent | [0xa7c217ca52472301...](https://testnet.bscscan.com/tx/0xa7c217ca52472301de4263e0f465c1fc62ac1f0eab358f25353e453fe1dea0c7) |
+| Dev disputes in appeal window | [0xa6cdd6270121ffc9...](https://testnet.bscscan.com/tx/0xa6cdd6270121ffc9e6fdfd81712c66f83689ea99b6f84d00d20c153eb233c4c8) |
+| Verifier resolves, evidence stands | [0x3cf4dc017e5ff93a...](https://testnet.bscscan.com/tx/0x3cf4dc017e5ff93a25ba948f52915911ec57379a22ce3f154612806afbca21f4) |
+| Slash, BundleProven, fairness 41 | [0x677e194aef995813...](https://testnet.bscscan.com/tx/0x677e194aef995813091e2b137c1dd9fa63e91be8c4db6f5da2447185f430366f) |
+| Hunter withdraws 10 percent bounty | [0xbddd05799ce7c605...](https://testnet.bscscan.com/tx/0xbddd05799ce7c60507c8a564a3bf84f127cc77fdd7197759c87ae3dd5d724089) |
+| Verifier sets Merkle claim root | [0x14f24a574215737b...](https://testnet.bscscan.com/tx/0x14f24a574215737b3a41379b968f9c3976ce896f5d4538833964f13f17cc303c) |
+| Holder claims 0.018 tBNB pool | [0x39d6f0fc99869006...](https://testnet.bscscan.com/tx/0x39d6f0fc998690065445b45038d7b007eae52c8161f140e8960df83d31a16854) |
+| Create clean launch 1, 0.01 tBNB | [0x5400142343880505...](https://testnet.bscscan.com/tx/0x54001423438805052cdac74072b0c710c1ca9e91ef169be1fb5a0058b36f07c9) |
+| Clean release to dev | [0x8915fb43e08fefd3...](https://testnet.bscscan.com/tx/0x8915fb43e08fefd3488091ce3fc2f72916e4191c1de31d5a1f8f2e91d2f9398d) |
 
-Run: `forge test` (19 of 19 pass, Foundry, solc 0.8.24).
+Evidence hash, public since filing: `0x39830a3c67a443faef9d961bf47bdb4cfccaeaa69bc92951f14058e695307dc5`
+
+### Foundry, 22 of 22
+
+CI: [forge workflow](https://github.com/societyhatematt/rugbond/actions/workflows/forge.yml)
+runs `forge test` on every push. Run locally: `forge test`
+(22 of 22 pass, Foundry, solc 0.8.24).
+
+| Test | Result |
+| --- | --- |
+| `testBondCardFairness92` | pass |
+| `testDevAllocCapAndMinLocksEnforced` | pass |
+| `testBundleSlashPaysStoredHunterAndMerkleClaim` | pass |
+| `testDoubleClaimAndTransferReuseBlocked` | pass |
+| `testCrossLaunchPoolIsolation` | pass |
+| `testReleaseBlockedWhileEvidenceActive` | pass |
+| `testEvidenceRefileCannotOverwriteOrExtend` | pass |
+| `testDisputeAppealFlow` | pass |
+| `testDisputeDismissesEvidence` | pass |
+| `testLpSlashImmediateNoHunterFullPool` | pass |
+| `testReleaseAfterLock` | pass |
+| `testSlashVerifierOnly` | pass |
+| `testRevertingHunterCannotBlockSlash` | pass |
+| `testDisputeExpiryFallbackDismisses` | pass |
+| `testAllSlashBlockedDuringDispute` | pass |
+| `testClaimRootReplaceBeforeFirstClaimOnly` | pass |
+| `testDoubleHashedLeaf` | pass |
+| `testClaimRootTimeoutFallbackClaim` | pass |
+| `testVerifierReplacesSquattingSubmitter` | pass |
+| `testBundleFairnessComputedNotHardcoded` | pass |
+| `testTimingParamsCappedAtProduction` | pass |
+| `testFallbackRevertsWithoutSnapshotSupply` | pass |
 
 ## Architecture
 
@@ -151,21 +207,25 @@ Testnet and preview come first and the demo says so.
 
 ## Honest limits
 
-- Testnet and preview prototype, not audited, no real funds in the
-  demo. The site demo is simulated in the browser.
+- Testnet prototype, not audited, no real funds. The site demo is
+  simulated in the browser; the testnet loop above is real chain 97
+  transactions with small tBNB bonds and compressed demo timing.
 - Slash triggers are objective only. Verifier Set v0 named roles:
   Verifier 1 objective graph, Verifier 2 LP and vesting, Verifier 3
   appeal reviewer. MVP contract takes one attester address set at
-  deploy. Roadmap 2 of 3, then proof based verification. Dev appeal
-  window is 24h after evidence filing.
+  deploy, on testnet [`0x59AB82282cc8F6af4CB9dD597a04c33Aa718Dcff`](https://testnet.bscscan.com/address/0x59AB82282cc8F6af4CB9dD597a04c33Aa718Dcff).
+  Roadmap 2 of 3, then proof based verification. Dev appeal window is
+  24h after evidence filing in production, dispute resolution 72h,
+  slash pauses while a dispute is open.
 - Privacy is exact: no identity beyond a wallet for dev or hunter,
   allocation sealed until reveal, evidence hash public on filing with
   content sealed. Bond, triggers and payouts are public.
 - Sybil defence is imperfect. Max wallet plus bundle evidence is
   defence in depth, not a guarantee.
 - Holder claim is a Merkle snapshot distribution. Only if the verifier
-  never posts a claim root within 30 days of slash does the weaker
-  balance-based fallback claim unlock.
+  never posts a claim root within 30 days of slash does the snapshot
+  checkpoint fallback claim unlock, and only for tokens with
+  ERC20Votes-style checkpoints.
 - Flap Pool Launch mainnet access is gated by Flap audit and factory
   enablement. RugBond does not claim mainnet launch access today.
 
@@ -180,8 +240,8 @@ Testnet and preview come first and the demo says so.
 - `assets/rugbond-logo.svg` logo
 - `assets/rugbond-banner.svg` README banner
 - `docs/flap-integration.md` Flap Pool Launch notes
-- `docs/testnet-deploy.md` testnet deploy prep, not deployed
-- `script/deploy-testnet.sh` deploy prep script, no keys
+- `docs/testnet-deploy.md` testnet deployment record
+- `script/deploy-testnet.sh` deploy script, production timing, no keys
 
 ## Topics
 

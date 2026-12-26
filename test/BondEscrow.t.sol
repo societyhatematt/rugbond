@@ -2,7 +2,7 @@
 pragma solidity ^0.8.24;
 import "../contracts/BondEscrow.sol";
 import "../contracts/MockToken.sol";
-interface Vm { function deal(address,uint256) external; function prank(address) external; function warp(uint256) external; }
+interface Vm { function deal(address,uint256) external; function prank(address) external; function warp(uint256) external; function roll(uint256) external; }
 contract BondEscrowTest {
     Vm vm = Vm(0x7109709ECfa91a80626fF3989D68f67F5b1DD12D);
     BondEscrow esc; MockToken tok;
@@ -10,7 +10,7 @@ contract BondEscrowTest {
     address hunter = address(0xB0); address holder = address(0xC0);
     address other = address(0xC1); address fresh = address(0xC2);
     function setUp() public {
-        esc = new BondEscrow(verifier); tok = new MockToken(1000);
+        esc = new BondEscrow(verifier, 24 hours, 7); tok = new MockToken(1000);
         tok.transfer(holder, 100);
         vm.deal(dev, 100 ether);
     }
@@ -204,11 +204,16 @@ contract BondEscrowTest {
         require(esc.claimLeaf(0, holder, 1 ether) != keccak256(abi.encode(uint256(0), holder, uint256(1 ether))), "not single");
     }
     function testClaimRootTimeoutFallbackClaim() public {
-        uint256 id = _launch(); _slashBundle(id); // no root posted
+        uint256 id = _launch(); vm.roll(block.number + 5); _slashBundle(id); // no root posted
         vm.prank(holder);
         try esc.fallbackClaim(id) { revert("window open"); } catch {}
+        // transfer after slash: recipient snapshot balance is 0, no reclaim
+        vm.roll(block.number + 1);
+        vm.prank(holder); tok.transfer(fresh, 100);
         vm.warp(block.timestamp + 31 days);
-        uint256 before = holder.balance; // holder 100/1000 supply, pool 4.5
+        vm.prank(fresh);
+        try esc.fallbackClaim(id) { revert("transfer reclaim"); } catch {}
+        uint256 before = holder.balance; // snapshot 100/1000 supply, pool 4.5
         vm.prank(holder); uint256 amt = esc.fallbackClaim(id);
         require(amt == 0.45 ether && holder.balance - before == amt, "fallback pro rata");
         vm.prank(holder);
@@ -228,6 +233,43 @@ contract BondEscrowTest {
         vm.prank(hunter); esc.withdrawHunterBounty(id);
         require(hunter.balance - before == 0.5 ether, "real hunter paid");
     }
+    function testBundleFairnessComputedNotHardcoded() public {
+        vm.prank(dev);
+        uint256 id = esc.createLaunch{value: 5 ether}(address(tok), 400, 100, 30, 30, keccak256("sealed-4pct"));
+        (,,,,, uint8 fair,,,,,) = esc.receipt(id);
+        require(fair == 80, "dev 4% no dev points: 52+0+10+10+8");
+        _slashBundle(id);
+        (,,,,, uint8 fairAfter,,,,,) = esc.receipt(id);
+        require(fairAfter == 29, "80-51 computed, not 41");
+        (,,,,,, uint8 total) = esc.fairnessBreakdown(id);
+        require(total == 29, "breakdown total");
+    }
+    function testTimingParamsCappedAtProduction() public {
+        try new BondEscrow(verifier, 25 hours, 7) { revert("appeal cap"); } catch {}
+        try new BondEscrow(verifier, 24 hours, 8) { revert("lock cap"); } catch {}
+        BondEscrow demo = new BondEscrow(verifier, 180, 0); // testnet compressed, disclosed
+        require(demo.appealWindow() == 180 && demo.minLockDays() == 0, "demo params onchain");
+        vm.prank(dev);
+        uint256 id = demo.createLaunch{value: 1 ether}(address(tok), 300, 100, 0, 0, keccak256("clean"));
+        uint256 before = dev.balance;
+        vm.prank(dev); demo.releaseBond(id);
+        require(dev.balance - before == 1 ether, "clean release demo timing");
+    }
+    function testFallbackRevertsWithoutSnapshotSupply() public {
+        // token whose totalSupply reverts: snapshotSupply stays 0, fallback guarded
+        RevertingToken rt = new RevertingToken();
+        vm.prank(dev);
+        uint256 id = esc.createLaunch{value: 5 ether}(address(rt), 300, 100, 30, 30, keccak256("x"));
+        _slashBundle(id);
+        vm.warp(block.timestamp + 31 days);
+        vm.prank(holder);
+        try esc.fallbackClaim(id) { revert("no snapshot supply"); } catch {}
+    }
+}
+contract RevertingToken {
+    function totalSupply() external pure returns (uint256) { revert("no supply"); }
+    function balanceOf(address) external pure returns (uint256) { revert("no balance"); }
+    function getPastVotes(address, uint256) external pure returns (uint256) { revert("no checkpoint"); }
 }
 contract Rejecter {
     BondEscrow esc;

@@ -92,12 +92,12 @@ footer a{color:var(--ink)}
 <h1>Anon devs post <span class="bond">bail.</span><br>Rug and it is <span class="slash">slashed.</span></h1>
 <p class="lede">The ticket is the product. Bond in escrow, dev allocation sealed but capped and vested, LP locked, max wallet enforced. Prove a bundle and the bond pays holders.</p>
 <div class="controls"><a class="btn green" href="app.html">Open app</a><a class="btn ghost" href="#how">How it works</a></div>
-<p class="note">Testnet prototype. Demo simulated in your browser. No wallet, no real funds, nothing deployed yet.</p></div>
+<p class="note" id="deployNote">BSC testnet deployed: BondEscrow 0x0F7aBa1A...f95f87, full slash + release loop in README proof. Demo simulated, no wallet, no real funds.</p></div>
 <div id="demo"><article class="ticket" id="ticket" aria-label="RugBond fairness receipt">
-<div class="t-head"><div><div class="no">Bail ticket · No. RB-0001 · Example Token $EXMPL</div><div class="t-title">Anon dev bonded</div><div class="no">Example ticket · Flap launch link prints at testnet deploy</div></div><span class="badge" id="badge">Bonded</span></div>
+<div class="t-head"><div><div class="no">Bail ticket · No. RB-0001 · Example Token $EXMPL</div><div class="t-title">Anon dev bonded</div><div class="no">Example ticket · Flap mainnet factory needs Flap audit + enablement</div></div><span class="badge" id="badge">BONDED</span></div>
 <div class="rows">
 <div class="row"><span>Bond posted</span><span class="dots"></span><b>5 BNB</b></div>
-<div class="row"><span>Dev allocation, sealed (cap 5%)</span><span class="dots"></span><b>3% locked 30d</b></div>
+<div class="row"><span>Dev allocation, commitment sealed (cap 5%)</span><span class="dots"></span><b>3% locked 30d</b></div>
 <div class="row"><span>Max wallet</span><span class="dots"></span><b>1%</b></div>
 <div class="row"><span>LP</span><span class="dots"></span><span class="ok">LOCKED</span></div>
 <div class="row"><span>Bundle evidence</span><span class="dots"></span><b id="evidence">none filed</b></div></div>
@@ -120,31 +120,31 @@ footer a{color:var(--ink)}
 <div class="stats" aria-label="RugBond key numbers">
 <div class="stat"><b>5 BNB</b><span>Example bond</span></div>
 <div class="stat"><b>5%</b><span>Dev allocation cap</span></div>
-<div class="stat"><b>24h</b><span>Appeal window</span></div>
+<div class="stat"><b>24h / 72h</b><span>Appeal / dispute resolve</span></div>
 <div class="stat"><b>10%</b><span>Hunter bounty</span></div></div>
 
 <section id="how" class="reveal"><h2>How it works</h2><hr class="rule"><div class="cards">
-<div class="card"><div class="no">01</div><h3>Post bail</h3><p>Dev escrows BNB in BondEscrow. Allocation is a sealed hash commitment, capped at 5 percent, vested. Identity stays sealed.</p></div>
+<div class="card"><div class="no">01</div><h3>Post bail</h3><p>Dev escrows BNB in BondEscrow. Allocation is a sealed hash commitment, capped at 5 percent, vested, exact percent printed on the ticket. Identity stays sealed.</p></div>
 <div class="card"><div class="no">02</div><h3>Print the ticket</h3><p>One receipt call returns bond, dev percent, max wallet, locks and fairness. Screenshot settles the argument.</p></div>
-<div class="card"><div class="no">03</div><h3>Hunt the bundle</h3><p>Hunters file evidence, hash public, content sealed. Ticket stamps AT RISK, fairness holds. Verifier confirms after the 24h appeal window.</p></div>
+<div class="card"><div class="no">03</div><h3>Hunt the bundle</h3><p>Hunters file evidence at or over the 30% cluster threshold, hash public, content sealed. Ticket stamps AT RISK, fairness holds. Dev may dispute once in 24h; verifier resolves within 72h, then stamps PROVEN.</p></div>
 <div class="card"><div class="no">04</div><h3>Slash or release</h3><p>Objective triggers only: LP pulled, dev dump past cap, bundle proven. Hunter 10 percent, holders the rest. No rug, bond returns.</p></div>
 </div></section>
 
 <section id="fairness" class="reveal"><h2>Fairness, itemised once</h2><hr class="rule">
 <div class="formula" aria-label="Fairness formula">
 <div class="row"><span>Base: bond posted + sealed allocation commitment</span><span class="dots"></span><b>52</b></div>
-<div class="row"><span>Dev 3% at or under 5% cap</span><span class="dots"></span><b>+12</b></div>
+<div class="row"><span>Dev 3% (points at 3% or under, cap 5%)</span><span class="dots"></span><b>+12</b></div>
 <div class="row"><span>Max wallet 1%</span><span class="dots"></span><b>+10</b></div>
 <div class="row"><span>Vest 30d</span><span class="dots"></span><b>+10</b></div>
 <div class="row"><span>LP lock 30d</span><span class="dots"></span><b>+8</b></div>
 <div class="row" id="penaltyRow" hidden><span class="danger">Bundle proven: max-wallet premise broken</span><span class="dots"></span><b class="danger">-51</b></div>
-<p class="note">52 + 12 + 10 + 10 + 8 = 92. Proven bundle: 92 - 51 = 41. Weights are RugBond v0 policy, printed on every ticket. Inputs are dev-declared until a verifier attests them against the token and Flap.</p>
+<p class="note">52 + 12 + 10 + 10 + 8 = 92. Proven bundle: 92 - 51 = 41, computed from the ticket score, never hardcoded. Rationale: base 52 is bond posted plus sealed allocation commitment, the two things a rugger cannot fake cheaply. Dev points only at 3% or under, inside the 5% cap. The 30% cluster threshold is where one source stops looking like ordinary early buyers. Minus 51 because a proven bundle breaks the max-wallet premise the other points rest on. Weights are RugBond v0 policy, printed on every ticket. Inputs are dev-declared until a verifier attests them against the token and Flap; the receipt exposes the attested flag.</p>
 </div></section>
 
 <section id="proof" class="reveal"><h2>Proof &amp; limits</h2><hr class="rule"><div class="cards three">
-<div class="card"><div class="no">LOCAL PROOF</div><h3>19 Foundry tests pass</h3><p>Escrow, cap, appeal, slash and Merkle claims are tested locally, including <span class="hash">testDevAllocCapAndMinLocksEnforced</span>. Run <b>forge test</b> in the repo.</p></div>
-<div class="card"><div class="no">TESTNET LABEL</div><h3>Not deployed yet</h3><p>No testnet transaction to link today. Demo is simulated, no wallet, no real funds. Flap mainnet factory needs Flap audit and enablement first.</p></div>
-<div class="card"><div class="no">VERIFIER</div><h3>Objective triggers</h3><p>MVP verifier attests bundle, LP and vesting checks. Dev may dispute once in 24h. Privacy is exact: identity and allocation sealed, bond and payouts public.</p></div>
+<div class="card"><div class="no">PROOF</div><h3>22 Foundry tests pass</h3><p>Escrow, cap, appeal, dispute, slash, Merkle and snapshot-fallback claims. CI runs forge test on every push. Full test list in the README proof table.</p></div>
+<div class="card"><div class="no">TESTNET</div><h3 id="testnetTitle">BSC testnet loop</h3><p id="testnetBody">BondEscrow <a href="https://testnet.bscscan.com/address/0x0F7aBa1A7b440c70E343050bC87026B05cf95f87">0x0F7aBa1A...f95f87</a> on BSC testnet (chain 97). Slash tx <a href="https://testnet.bscscan.com/tx/0x677e194aef995813091e2b137c1dd9fa63e91be8c4db6f5da2447185f430366f">view</a>, holder claim <a href="https://testnet.bscscan.com/tx/0x39d6f0fc998690065445b45038d7b007eae52c8161f140e8960df83d31a16854">view</a>, clean release <a href="https://testnet.bscscan.com/tx/0x8915fb43e08fefd3488091ce3fc2f72916e4191c1de31d5a1f8f2e91d2f9398d">view</a>. Demo timing 180s appeal disclosed, production 24h. Demo above is simulated, no wallet, no real funds. Flap mainnet factory needs Flap audit and enablement first.</p></div>
+<div class="card"><div class="no">VERIFIER</div><h3>Objective triggers</h3><p id="verifierBody">Verifier Set v0: one named attester <a href="https://testnet.bscscan.com/address/0x59AB82282cc8F6af4CB9dD597a04c33Aa718Dcff">0x59AB8228...18Dcff</a> on testnet, roles split graph / LP-vesting / appeal, roadmap 2 of 3. Dev disputes once in 24h, slash pauses during dispute, verifier resolves in 72h or evidence expires dismissed. Evidence hash public on filing, content sealed. Identity sealed, allocation commitment sealed, bond and payouts public.</p></div>
 </div></section>
 
 <div class="cta"><div><h2>Post bail. Hunt. Claim.</h2><p class="note" style="color:var(--paper2)">Connected demo: create a ticket, file evidence, verifier confirms, slash, claim.</p></div><a class="btn green" href="app.html">Open app</a></div>
@@ -153,10 +153,10 @@ footer a{color:var(--ink)}
 <script>
 const $=id=>document.getElementById(id),ticket=$('ticket'),score=$('score');
 function flipTo(v,bad){score.classList.remove('flip');void score.offsetWidth;score.classList.add('flip');setTimeout(()=>{score.textContent=v;score.classList.toggle('bad',bad)},240)}
-$('evidenceBtn').onclick=()=>{$('evidence').textContent='filed, hash public, content sealed, 38% claimed';$('badge').textContent='At risk';$('badge').classList.add('bad');$('verdict').textContent='Evidence filed. Fairness stays 92 until verifier confirms. 24h appeal window open.';$('log').textContent='AT RISK pending. Filed is not proven.';$('evidenceBtn').disabled=true;$('confirmBtn').disabled=false};
-$('confirmBtn').onclick=()=>{flipTo(41,true);$('penaltyRow').hidden=false;$('evidence').textContent='38% supply, 1 source, proven';$('verdict').textContent='Verifier confirmed after appeal window. Fairness 92 to 41.';$('log').textContent='Objective cluster verified. Ready to slash.';$('confirmBtn').disabled=true;$('slashBtn').disabled=false};
-$('slashBtn').onclick=()=>{ticket.classList.add('slash','tear');$('payout').classList.add('open','drop');$('badge').textContent='Slashed';$('evidenceHash').textContent='0x9f2c...evidence-hash-public-since-filing';$('verdict').textContent='Bond slashed. Hunter paid, holders claim pro rata.';$('log').textContent='SLASHED. Hunter 0.5 BNB, holders 4.5 BNB, dev 0.';$('slashBtn').disabled=true};
-$('resetBtn').onclick=()=>{ticket.classList.remove('slash','tear');$('payout').classList.remove('open','drop');$('penaltyRow').hidden=true;flipTo(92,false);$('evidence').textContent='none filed';$('evidenceHash').textContent='hash public, content sealed';$('badge').textContent='Bonded';$('badge').classList.remove('bad');$('verdict').textContent='Clean launch. Bond returns if dev behaves.';$('log').textContent='Evidence hash prints public on filing. Content stays sealed until slash. Only cluster size and verdict print.';$('evidenceBtn').disabled=false;$('confirmBtn').disabled=true;$('slashBtn').disabled=true;ticket.style.animation='none';void ticket.offsetWidth;ticket.style.animation=''};
+$('evidenceBtn').onclick=()=>{$('evidence').textContent='filed, hash public, content sealed, 38% claimed';$('badge').textContent='AT RISK';$('badge').classList.add('bad');$('verdict').textContent='Evidence filed. Fairness stays 92 until verifier confirms. 24h appeal window open.';$('log').textContent='AT RISK pending. Filed is not proven.';$('evidenceBtn').disabled=true;$('confirmBtn').disabled=false};
+$('confirmBtn').onclick=()=>{flipTo(41,true);$('penaltyRow').hidden=false;$('evidence').textContent='38% supply, 1 source, proven';$('verdict').textContent='Verifier confirmed after appeal window. Fairness 92 to 41.';$('badge').textContent='PROVEN';$('log').textContent='Objective cluster verified. Stamp PROVEN. Ready to slash.';$('confirmBtn').disabled=true;$('slashBtn').disabled=false};
+$('slashBtn').onclick=()=>{ticket.classList.add('slash','tear');$('payout').classList.add('open','drop');$('badge').textContent='SLASHED';$('evidenceHash').textContent='0x40a8d4096562a15acf44a65317413f2575ccc33ba9af56fe7456c8a9cbf83181';$('verdict').textContent='Bond slashed. Hunter paid, holders claim pro rata.';$('log').textContent='SLASHED. Hunter 0.5 BNB, holders 4.5 BNB, dev 0.';$('slashBtn').disabled=true};
+$('resetBtn').onclick=()=>{ticket.classList.remove('slash','tear');$('payout').classList.remove('open','drop');$('penaltyRow').hidden=true;flipTo(92,false);$('evidence').textContent='none filed';$('evidenceHash').textContent='hash public, content sealed';$('badge').textContent='BONDED';$('badge').classList.remove('bad');$('verdict').textContent='Clean launch. Bond returns if dev behaves.';$('log').textContent='Evidence hash prints public on filing. Content stays sealed until slash. Only cluster size and verdict print.';$('evidenceBtn').disabled=false;$('confirmBtn').disabled=true;$('slashBtn').disabled=true;ticket.style.animation='none';void ticket.offsetWidth;ticket.style.animation=''};
 const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('in')),{threshold:.12});
 document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
 </script></body></html>

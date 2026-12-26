@@ -19,7 +19,7 @@ pragma solidity ^0.8.24;
 ///    after the window AND (no dispute OR dispute rejected).
 ///  - LpPulled / DevDumpPastCap: objective, slash is immediate with no
 ///    appeal window UNLESS a dispute is open: no trigger slashes mid-dispute.
-///  - Dispute deadline: verifier must resolve within DISPUTE_WINDOW of the
+///  - Dispute deadline: verifier must resolve within DISPUTE_WINDOW (72h) of the
 ///    dispute, else anyone may expireDispute(), which dismisses the
 ///    unproven evidence (default: no slash on unresolved proof, bond
 ///    releasable on schedule). The bond can never freeze forever.
@@ -43,6 +43,8 @@ contract BondEscrow {
         uint256 hunterBountyDue;      // pull-payment credit set at slash
         uint256 claimCount;           // successful holder claims
         uint64 slashedAt;
+        uint256 slashedBlock;
+        uint8 bundlePenaltyApplied;
         uint64 disputeDeadline;
         uint16 clusterBps;
         uint16 devAllocBps;
@@ -70,9 +72,14 @@ contract BondEscrow {
     uint16 public constant MAX_DEV_ALLOC_BPS = 500;
     uint16 public constant HUNTER_BOUNTY_BPS = 1000;
     uint16 public constant BUNDLE_THRESHOLD_BPS = 3000;
-    uint64 public constant APPEAL_WINDOW = 24 hours;
-    uint64 public constant MIN_LOCK_DAYS = 7;
-    uint64 public constant DISPUTE_WINDOW = 7 days;
+    uint64 public constant MAX_APPEAL_WINDOW = 24 hours;
+    uint64 public constant MAX_MIN_LOCK_DAYS = 7;
+    uint64 public constant DISPUTE_WINDOW = 72 hours;
+    /// Timing is set at deploy, capped at production values (24h appeal,
+    /// 7d min lock). A testnet demo instance may compress both, disclosed
+    /// onchain via these immutables; production must deploy 24h / 7.
+    uint64 public immutable appealWindow;
+    uint64 public immutable minLockDays;
     uint64 public constant CLAIM_ROOT_WINDOW = 30 days;
 
     Launch[] public launches;
@@ -94,9 +101,13 @@ contract BondEscrow {
     event HolderClaimed(uint256 indexed id, address indexed holder, uint256 amount, uint256 poolRemaining);
     event BondReleased(uint256 indexed id, address indexed dev, uint256 amount);
 
-    constructor(address _verifier) {
+    constructor(address _verifier, uint64 _appealWindow, uint64 _minLockDays) {
         require(_verifier != address(0), "verifier");
+        require(_appealWindow > 0 && _appealWindow <= MAX_APPEAL_WINDOW, "appeal window");
+        require(_minLockDays <= MAX_MIN_LOCK_DAYS, "min lock");
         verifier = _verifier;
+        appealWindow = _appealWindow;
+        minLockDays = _minLockDays;
     }
     modifier onlyVerifier() { require(msg.sender == verifier, "verifier only"); _; }
 
@@ -108,8 +119,8 @@ contract BondEscrow {
         require(token != address(0), "token");
         require(devAllocBps > 0 && devAllocBps <= MAX_DEV_ALLOC_BPS, "dev alloc over cap");
         require(maxWalletBps > 0 && maxWalletBps <= 500, "max wallet");
-        require(vestDays >= MIN_LOCK_DAYS, "vest too short");
-        require(lpLockDays >= MIN_LOCK_DAYS, "lp lock too short");
+        require(vestDays >= minLockDays, "vest too short");
+        require(lpLockDays >= minLockDays, "lp lock too short");
         uint8 fairness = _fairness(devAllocBps, maxWalletBps, vestDays, lpLockDays);
         id = launches.length;
         Launch storage l = launches.push();
@@ -155,7 +166,7 @@ contract BondEscrow {
         l.clusterBps = clusterBps;
         l.atRisk = true;
         l.evidenceFiledAt = uint64(block.timestamp);
-        l.appealUntil = uint64(block.timestamp) + APPEAL_WINDOW;
+        l.appealUntil = uint64(block.timestamp) + appealWindow;
         emit EvidenceSubmitted(id, msg.sender, _evidenceHash, clusterBps, l.appealUntil);
     }
 
@@ -235,7 +246,12 @@ contract BondEscrow {
         }
         l.slashed = true; l.trigger = trigger; l.atRisk = false;
         l.slashedAt = uint64(block.timestamp);
-        if (trigger == Trigger.BundleProven) l.fairness = 41;
+        l.slashedBlock = block.number;
+        if (trigger == Trigger.BundleProven) {
+            uint8 penalty = l.fairness > 51 ? 51 : l.fairness;
+            l.bundlePenaltyApplied = penalty;
+            l.fairness -= penalty; // computed, never hardcoded to 41
+        }
         uint256 bounty = l.hunter == address(0) ? 0 : (l.bond * HUNTER_BOUNTY_BPS) / 10000;
         l.holderPool = l.bond - bounty;
         l.holderPoolRemaining = l.holderPool;
@@ -301,10 +317,13 @@ contract BondEscrow {
     }
 
     /// Timeout fallback: if the verifier never posts a claim root within
-    /// CLAIM_ROOT_WINDOW of slash, holders claim pro rata by current token
-    /// balance over the slash-time snapshot supply, once per wallet, capped
-    /// by the remaining pool. Weaker than the Merkle snapshot (transfer
-    /// reuse is possible), so it only unlocks after verifier failure.
+    /// CLAIM_ROOT_WINDOW of slash, holders claim pro rata by their SNAPSHOT
+    /// balance at the slash block (ERC20Votes getPastVotes checkpoint),
+    /// over the slash-time snapshot supply, once per wallet, pool-capped.
+    /// Transferring after slash cannot create a second entitlement: the
+    /// recipient snapshot balance is what counts, not current balance.
+    /// Tokens without checkpoints revert here; those holders use the
+    /// Merkle claim root path.
     function fallbackClaim(uint256 id) external returns (uint256 amount) {
         Launch storage l = launches[id];
         require(l.slashed, "not slashed");
@@ -312,9 +331,15 @@ contract BondEscrow {
         require(block.timestamp >= uint256(l.slashedAt) + CLAIM_ROOT_WINDOW, "root window open");
         require(!claimed[id][msg.sender], "claimed");
         require(l.snapshotSupply > 0, "no snapshot supply");
-        uint256 bal = IERC20Like(l.token).balanceOf(msg.sender);
-        require(bal > 0, "no balance");
-        amount = (l.holderPool * bal) / l.snapshotSupply;
+        uint256 snapBlock = l.slashedBlock > 0 ? l.slashedBlock - 1 : 0;
+        uint256 snapBal;
+        try ICheckpointToken(l.token).getPastVotes(msg.sender, snapBlock) returns (uint256 b) {
+            snapBal = b;
+        } catch {
+            revert("no snapshot checkpoint, use claim root");
+        }
+        require(snapBal > 0, "no snapshot balance");
+        amount = (l.holderPool * snapBal) / l.snapshotSupply;
         require(amount > 0 && amount <= l.holderPoolRemaining, "exceeds pool");
         claimed[id][msg.sender] = true;
         l.claimCount += 1;
@@ -345,7 +370,7 @@ contract BondEscrow {
         maxWalletPts = l.maxWalletBps <= 100 ? 10 : 0;
         vestPts = l.vestDays >= 30 ? 10 : 0;
         lpPts = l.lpLockDays >= 30 ? 8 : 0;
-        bundlePenalty = (l.slashed && l.trigger == Trigger.BundleProven) ? 51 : 0;
+        bundlePenalty = l.bundlePenaltyApplied;
         total = l.fairness;
     }
 
@@ -359,3 +384,4 @@ contract BondEscrow {
 }
 
 interface IERC20Like { function totalSupply() external view returns (uint256); function balanceOf(address) external view returns (uint256); }
+interface ICheckpointToken { function getPastVotes(address account, uint256 blockNumber) external view returns (uint256); }
