@@ -19,7 +19,8 @@ get('hCluster').value='38';
 get('hHash').value='0x'+'a'.repeat(64);
 get('cShare').value='10';
 const html=readFileSync(new URL('../site/app.html',import.meta.url),'utf8');
-const script=html.match(/<script>([\s\S]*)<\/script>/)[1];
+assert.ok(html.includes('/_vercel/insights/script.js')&&html.includes('/_vercel/speed-insights/script.js'),'Vercel Analytics/Speed Insights scripts missing');
+const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 eval(script);
 
 // Fresh claim defaults to the pre-slashed GONE ticket.
